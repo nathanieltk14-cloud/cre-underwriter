@@ -1,0 +1,137 @@
+{
+ "id": "net-lease",
+ "name": "Drive-thru coffee, new build",
+ "assetClass": "net_lease",
+ "property": {
+  "sf": 2400,
+  "yearBuilt": 2026
+ },
+ "analysis": {
+  "start": "2027-01",
+  "holdYears": 10
+ },
+ "acquisition": {
+  "price": 2150000,
+  "closingPct": 0.015
+ },
+ "streams": [
+  {
+   "type": "leases",
+   "name": "Net lease",
+   "vacancy": 0.0,
+   "creditLoss": 0.0,
+   "mla": {
+    "default": {
+     "market": 46,
+     "growth": 0.02,
+     "renew": 0.8,
+     "term": 120,
+     "down": 9,
+     "freeNew": 3,
+     "freeRenew": 0,
+     "tiNew": 0,
+     "tiRenew": 0,
+     "lcNew": 0.04,
+     "lcRenew": 0.02,
+     "bump": 0.1,
+     "bumpEvery": 5,
+     "recovery": "nnn"
+    }
+   },
+   "leases": [
+    {
+     "tenant": "Coffee drive-thru (corporate)",
+     "sf": 2400,
+     "start": "2026-11",
+     "end": "2041-10",
+     "annualRent": 118000,
+     "bump": 0.1,
+     "bumpEvery": 5,
+     "recovery": "nnn"
+    }
+   ]
+  }
+ ],
+ "expenses": [
+  {
+   "name": "Real estate taxes",
+   "amount": 28000,
+   "basis": "annual",
+   "growth": 0.025,
+   "recoverable": true
+  },
+  {
+   "name": "Insurance",
+   "amount": 4200,
+   "basis": "annual",
+   "growth": 0.04,
+   "recoverable": true
+  },
+  {
+   "name": "Landlord admin",
+   "amount": 1500,
+   "basis": "annual",
+   "growth": 0.03,
+   "recoverable": false
+  }
+ ],
+ "capital": {
+  "reserves": {
+   "basis": "annual",
+   "amount": 0
+  },
+  "items": []
+ },
+ "debt": {
+  "sizing": "auto",
+  "ltv": 0.6,
+  "dscr": 1.3,
+  "rate": 0.0625,
+  "amortYears": 25,
+  "ioMonths": 0,
+  "feePct": 0.01,
+  "on": false
+ },
+ "exit": {
+  "capRate": 0.0575,
+  "sellingPct": 0.02
+ },
+ "waterfall": {
+  "lpShare": 0.9,
+  "tiers": [
+   {
+    "hurdle": 0.08,
+    "promote": 0
+   },
+   {
+    "hurdle": null,
+    "promote": 0.2
+   }
+  ]
+ },
+ "hurdle": 0.07,
+ "scenarios": {
+  "downside": {
+   "rentGrowth": -0.015,
+   "vacancy": 0.03,
+   "exitCap": 0.005,
+   "rate": 0.0075,
+   "expenseGrowth": 0.01
+  },
+  "upside": {
+   "rentGrowth": 0.01,
+   "vacancy": -0.01,
+   "exitCap": -0.0025
+  }
+ },
+ "notes": [
+  {
+   "item": "Lease",
+   "source": "Sample 15-year NNN, 10% every 5 years"
+  },
+  {
+   "item": "Financing",
+   "source": "All cash, typical of 1031 buyers"
+  }
+ ]
+}

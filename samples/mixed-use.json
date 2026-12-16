@@ -1,0 +1,250 @@
+{
+ "id": "mixed-use",
+ "name": "Main & 5th Mixed-Use",
+ "assetClass": "mixed_use",
+ "property": {
+  "sf": 110000,
+  "units": 96,
+  "yearBuilt": 2018
+ },
+ "analysis": {
+  "start": "2027-01",
+  "holdYears": 5
+ },
+ "acquisition": {
+  "price": 33000000,
+  "closingPct": 0.02
+ },
+ "streams": [
+  {
+   "type": "leases",
+   "name": "Ground-floor retail",
+   "vacancy": 0.04,
+   "creditLoss": 0.01,
+   "mla": {
+    "default": {
+     "market": 34,
+     "growth": 0.03,
+     "renew": 0.65,
+     "term": 60,
+     "down": 9,
+     "freeNew": 4,
+     "freeRenew": 1,
+     "tiNew": 40,
+     "tiRenew": 10,
+     "lcNew": 0.06,
+     "lcRenew": 0.03,
+     "bump": 0.03,
+     "recovery": "nnn"
+    }
+   },
+   "leases": [
+    {
+     "tenant": "Neighborhood cafe",
+     "sf": 2600,
+     "start": "2019-03",
+     "end": "2029-02",
+     "rent": 36.0,
+     "bump": 0.03,
+     "recovery": "nnn"
+    },
+    {
+     "tenant": "Urgent care clinic",
+     "sf": 4800,
+     "start": "2020-06",
+     "end": "2030-05",
+     "rent": 34.0,
+     "bump": 0.025,
+     "recovery": "nnn"
+    },
+    {
+     "tenant": "Bank branch",
+     "sf": 3200,
+     "start": "2018-09",
+     "end": "2028-08",
+     "rent": 38.0,
+     "bump": 0.02,
+     "recovery": "nnn"
+    },
+    {
+     "tenant": "Fitness boutique",
+     "sf": 1900,
+     "start": "2022-11",
+     "end": "2027-10",
+     "rent": 31.0,
+     "bump": 0.03,
+     "recovery": "nnn"
+    },
+    {
+     "tenant": "Vacant",
+     "sf": 1500,
+     "leaseUp": 8
+    }
+   ]
+  },
+  {
+   "type": "units",
+   "name": "Apartments",
+   "growth": 0.03,
+   "turnover": 0.45,
+   "vacancy": 0.05,
+   "concessions": 0.005,
+   "badDebt": 0.008,
+   "units": [
+    {
+     "type": "Studio",
+     "count": 24,
+     "sf": 520,
+     "rent": 1680,
+     "market": 1725
+    },
+    {
+     "type": "1BR",
+     "count": 48,
+     "sf": 740,
+     "rent": 2150,
+     "market": 2225
+    },
+    {
+     "type": "2BR",
+     "count": 24,
+     "sf": 1080,
+     "rent": 2890,
+     "market": 2975
+    }
+   ],
+   "otherIncome": [
+    {
+     "name": "Parking and storage",
+     "perUnit": 85,
+     "growth": 0.03
+    }
+   ]
+  }
+ ],
+ "expenses": [
+  {
+   "name": "Real estate taxes",
+   "amount": 4.1,
+   "basis": "psf",
+   "growth": 0.03,
+   "recoverable": true
+  },
+  {
+   "name": "Insurance",
+   "amount": 1.05,
+   "basis": "psf",
+   "growth": 0.06,
+   "recoverable": true
+  },
+  {
+   "name": "Common area maintenance",
+   "amount": 0.9,
+   "basis": "psf",
+   "growth": 0.03,
+   "recoverable": true
+  },
+  {
+   "name": "Payroll",
+   "amount": 1350,
+   "basis": "per_unit",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Repairs and maintenance",
+   "amount": 750,
+   "basis": "per_unit",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Utilities (residential)",
+   "amount": 600,
+   "basis": "per_unit",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "General and admin",
+   "amount": 300,
+   "basis": "per_unit",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Management fee",
+   "amount": 0.03,
+   "basis": "pct_egi",
+   "growth": 0.03,
+   "recoverable": false
+  }
+ ],
+ "capital": {
+  "reserves": {
+   "basis": "per_unit",
+   "amount": 250
+  },
+  "items": []
+ },
+ "debt": {
+  "sizing": "auto",
+  "ltv": 0.6,
+  "dscr": 1.25,
+  "debtYield": 0.08,
+  "rate": 0.0605,
+  "amortYears": 30,
+  "ioMonths": 36,
+  "feePct": 0.0075
+ },
+ "exit": {
+  "capRate": 0.0575,
+  "sellingPct": 0.02
+ },
+ "waterfall": {
+  "lpShare": 0.9,
+  "tiers": [
+   {
+    "hurdle": 0.08,
+    "promote": 0
+   },
+   {
+    "hurdle": 0.12,
+    "promote": 0.2
+   },
+   {
+    "hurdle": 0.15,
+    "promote": 0.3
+   },
+   {
+    "hurdle": null,
+    "promote": 0.4
+   }
+  ]
+ },
+ "hurdle": 0.15,
+ "scenarios": {
+  "downside": {
+   "rentGrowth": -0.015,
+   "vacancy": 0.03,
+   "exitCap": 0.005,
+   "rate": 0.0075,
+   "expenseGrowth": 0.01
+  },
+  "upside": {
+   "rentGrowth": 0.01,
+   "vacancy": -0.01,
+   "exitCap": -0.0025
+  }
+ },
+ "notes": [
+  {
+   "item": "Retail rent roll and unit mix",
+   "source": "Sample, invented"
+  },
+  {
+   "item": "Recoveries",
+   "source": "Retail pays its pro rata share of taxes, insurance and CAM"
+  }
+ ]
+}

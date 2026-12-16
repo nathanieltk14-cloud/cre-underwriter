@@ -1,0 +1,216 @@
+{
+ "id": "multifamily",
+ "name": "Oakridge Commons",
+ "assetClass": "multifamily",
+ "property": {
+  "units": 220,
+  "sf": 198000,
+  "yearBuilt": 1998
+ },
+ "analysis": {
+  "start": "2027-01",
+  "holdYears": 5
+ },
+ "acquisition": {
+  "price": 52000000,
+  "closingPct": 0.02
+ },
+ "streams": [
+  {
+   "type": "units",
+   "name": "Apartments",
+   "growth": [
+    0.035,
+    0.035,
+    0.03
+   ],
+   "turnover": 0.5,
+   "vacancy": 0.05,
+   "concessions": 0.01,
+   "badDebt": 0.01,
+   "renoStart": 2,
+   "renoPace": 4,
+   "renoDown": 1,
+   "units": [
+    {
+     "type": "1BR / 1BA",
+     "count": 80,
+     "sf": 720,
+     "rent": 1540,
+     "market": 1650,
+     "renoCount": 40,
+     "renoCost": 14000,
+     "renoPremium": 175
+    },
+    {
+     "type": "2BR / 2BA",
+     "count": 110,
+     "sf": 980,
+     "rent": 1925,
+     "market": 2050,
+     "renoCount": 55,
+     "renoCost": 15500,
+     "renoPremium": 195
+    },
+    {
+     "type": "3BR / 2BA",
+     "count": 30,
+     "sf": 1240,
+     "rent": 2360,
+     "market": 2500,
+     "renoCount": 15,
+     "renoCost": 17000,
+     "renoPremium": 215
+    }
+   ],
+   "otherIncome": [
+    {
+     "name": "Utility reimbursement",
+     "perUnit": 55,
+     "growth": 0.03
+    },
+    {
+     "name": "Fees and parking",
+     "perUnit": 35,
+     "growth": 0.02
+    }
+   ]
+  }
+ ],
+ "expenses": [
+  {
+   "name": "Property tax (reassessed)",
+   "amount": 0.012,
+   "basis": "pct_price",
+   "growth": 0.035,
+   "recoverable": false
+  },
+  {
+   "name": "Insurance",
+   "amount": 850,
+   "basis": "per_unit",
+   "growth": 0.06,
+   "recoverable": false
+  },
+  {
+   "name": "Payroll",
+   "amount": 1600,
+   "basis": "per_unit",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Repairs and maintenance",
+   "amount": 900,
+   "basis": "per_unit",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Utilities",
+   "amount": 1100,
+   "basis": "per_unit",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "General and admin",
+   "amount": 350,
+   "basis": "per_unit",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Marketing",
+   "amount": 150,
+   "basis": "per_unit",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Management fee",
+   "amount": 0.03,
+   "basis": "pct_egi",
+   "growth": 0.03,
+   "recoverable": false
+  }
+ ],
+ "capital": {
+  "reserves": {
+   "basis": "per_unit",
+   "amount": 300,
+   "growth": 0.03
+  },
+  "items": [
+   {
+    "name": "Roofs and exterior paint",
+    "amount": 650000,
+    "month": 6
+   }
+  ]
+ },
+ "debt": {
+  "sizing": "auto",
+  "ltv": 0.65,
+  "dscr": 1.25,
+  "debtYield": 0.075,
+  "rate": 0.0585,
+  "amortYears": 30,
+  "ioMonths": 24,
+  "feePct": 0.01
+ },
+ "exit": {
+  "capRate": 0.055,
+  "sellingPct": 0.015
+ },
+ "waterfall": {
+  "lpShare": 0.9,
+  "tiers": [
+   {
+    "hurdle": 0.08,
+    "promote": 0
+   },
+   {
+    "hurdle": 0.12,
+    "promote": 0.2
+   },
+   {
+    "hurdle": 0.15,
+    "promote": 0.3
+   },
+   {
+    "hurdle": null,
+    "promote": 0.4
+   }
+  ]
+ },
+ "hurdle": 0.15,
+ "scenarios": {
+  "downside": {
+   "rentGrowth": -0.015,
+   "vacancy": 0.03,
+   "exitCap": 0.005,
+   "rate": 0.0075,
+   "expenseGrowth": 0.01
+  },
+  "upside": {
+   "rentGrowth": 0.01,
+   "vacancy": -0.01,
+   "exitCap": -0.0025
+  }
+ },
+ "notes": [
+  {
+   "item": "Unit mix and in-place rents",
+   "source": "Sample rent roll, invented"
+  },
+  {
+   "item": "Market rents",
+   "source": "Assumed from sample comps"
+  },
+  {
+   "item": "Property tax",
+   "source": "Reassessed at 1.2% of price"
+  }
+ ]
+}

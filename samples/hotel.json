@@ -1,0 +1,177 @@
+{
+ "id": "hotel",
+ "name": "Harborview Select-Service Hotel",
+ "assetClass": "hotel",
+ "property": {
+  "keys": 165,
+  "sf": 98000,
+  "yearBuilt": 2009
+ },
+ "analysis": {
+  "start": "2027-01",
+  "holdYears": 5
+ },
+ "acquisition": {
+  "price": 31000000,
+  "closingPct": 0.02
+ },
+ "streams": [
+  {
+   "type": "hotel",
+   "name": "Hotel",
+   "keys": 165,
+   "occupancy": [
+    0.71,
+    0.73,
+    0.74,
+    0.75
+   ],
+   "adr": 172,
+   "adrGrowth": 0.035,
+   "roomsCostPct": 0.24,
+   "departments": [
+    {
+     "name": "Food and beverage",
+     "pctRooms": 0.06,
+     "costPct": 0.75
+    },
+    {
+     "name": "Other operated",
+     "pctRooms": 0.03,
+     "costPct": 0.4
+    }
+   ]
+  }
+ ],
+ "expenses": [
+  {
+   "name": "Administrative and general",
+   "amount": 0.085,
+   "basis": "pct_egi",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Sales and marketing",
+   "amount": 0.075,
+   "basis": "pct_egi",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Franchise fees",
+   "amount": 0.08,
+   "basis": "pct_egi",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Property operations",
+   "amount": 0.04,
+   "basis": "pct_egi",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Utilities",
+   "amount": 0.038,
+   "basis": "pct_egi",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Management fee",
+   "amount": 0.03,
+   "basis": "pct_egi",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Property tax (reassessed)",
+   "amount": 0.011,
+   "basis": "pct_price",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Insurance",
+   "amount": 1500,
+   "basis": "per_unit",
+   "growth": 0.06,
+   "recoverable": false
+  }
+ ],
+ "capital": {
+  "reserves": {
+   "basis": "pct_egi",
+   "amount": 0.04
+  },
+  "items": [
+   {
+    "name": "PIP renovation",
+    "amount": 2475000,
+    "month": 10
+   }
+  ]
+ },
+ "debt": {
+  "sizing": "auto",
+  "ltv": 0.6,
+  "dscr": 1.4,
+  "debtYield": 0.11,
+  "rate": 0.0725,
+  "amortYears": 25,
+  "ioMonths": 0,
+  "feePct": 0.01
+ },
+ "exit": {
+  "capRate": 0.08,
+  "sellingPct": 0.025
+ },
+ "waterfall": {
+  "lpShare": 0.9,
+  "tiers": [
+   {
+    "hurdle": 0.08,
+    "promote": 0
+   },
+   {
+    "hurdle": 0.12,
+    "promote": 0.2
+   },
+   {
+    "hurdle": 0.15,
+    "promote": 0.3
+   },
+   {
+    "hurdle": null,
+    "promote": 0.4
+   }
+  ]
+ },
+ "hurdle": 0.17,
+ "scenarios": {
+  "downside": {
+   "rentGrowth": -0.015,
+   "vacancy": 0.03,
+   "exitCap": 0.005,
+   "rate": 0.0075,
+   "expenseGrowth": 0.01
+  },
+  "upside": {
+   "rentGrowth": 0.01,
+   "vacancy": -0.01,
+   "exitCap": -0.0025
+  }
+ },
+ "notes": [
+  {
+   "item": "Occupancy and ADR",
+   "source": "Sample STR-style ramp, invented"
+  },
+  {
+   "item": "PIP",
+   "source": "Assumed $15,000 per key"
+  }
+ ]
+}

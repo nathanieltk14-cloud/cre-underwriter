@@ -1,0 +1,258 @@
+{
+ "id": "office",
+ "name": "Lakeside Corporate Center",
+ "assetClass": "office",
+ "property": {
+  "sf": 145000,
+  "yearBuilt": 2004
+ },
+ "analysis": {
+  "start": "2027-01",
+  "holdYears": 5
+ },
+ "acquisition": {
+  "price": 21500000,
+  "closingPct": 0.02
+ },
+ "streams": [
+  {
+   "type": "leases",
+   "name": "Office",
+   "vacancy": 0.03,
+   "creditLoss": 0.01,
+   "mla": {
+    "default": {
+     "market": 31,
+     "growth": 0.025,
+     "renew": 0.6,
+     "term": 84,
+     "down": 12,
+     "freeNew": 8,
+     "freeRenew": 3,
+     "tiNew": 60,
+     "tiRenew": 25,
+     "lcNew": 0.065,
+     "lcRenew": 0.035,
+     "bump": 0.025,
+     "recovery": "stop"
+    }
+   },
+   "leases": [
+    {
+     "tenant": "Regional bank operations",
+     "sf": 32000,
+     "start": "2019-04",
+     "end": "2029-03",
+     "rent": 30.5,
+     "bump": 0.025,
+     "recovery": "stop",
+     "stop": 9.6
+    },
+    {
+     "tenant": "Engineering firm",
+     "sf": 21500,
+     "start": "2021-07",
+     "end": "2031-06",
+     "rent": 29.0,
+     "bump": 0.025,
+     "recovery": "stop",
+     "stop": 10.1
+    },
+    {
+     "tenant": "Health insurer",
+     "sf": 18000,
+     "start": "2018-01",
+     "end": "2027-12",
+     "rent": 28.25,
+     "bump": 0.025,
+     "recovery": "stop",
+     "stop": 9.2
+    },
+    {
+     "tenant": "Law office",
+     "sf": 12500,
+     "start": "2022-02",
+     "end": "2032-01",
+     "rent": 32.0,
+     "bump": 0.025,
+     "recovery": "stop",
+     "stop": 10.4
+    },
+    {
+     "tenant": "Software company",
+     "sf": 11000,
+     "start": "2023-09",
+     "end": "2030-08",
+     "rent": 31.5,
+     "bump": 0.025,
+     "recovery": "stop",
+     "stop": 10.6
+    },
+    {
+     "tenant": "Staffing agency",
+     "sf": 8500,
+     "start": "2020-05",
+     "end": "2028-04",
+     "rent": 27.75,
+     "bump": 0.025,
+     "recovery": "stop",
+     "stop": 9.8
+    },
+    {
+     "tenant": "Accounting practice",
+     "sf": 7200,
+     "start": "2024-03",
+     "end": "2034-02",
+     "rent": 32.5,
+     "bump": 0.025,
+     "recovery": "stop",
+     "stop": 10.8
+    },
+    {
+     "tenant": "Title company",
+     "sf": 5300,
+     "start": "2021-01",
+     "end": "2027-06",
+     "rent": 28.0,
+     "bump": 0.025,
+     "recovery": "stop",
+     "stop": 9.9
+    },
+    {
+     "tenant": "Vacant",
+     "sf": 12000,
+     "leaseUp": 10
+    },
+    {
+     "tenant": "Vacant",
+     "sf": 17000,
+     "leaseUp": 16
+    }
+   ]
+  }
+ ],
+ "expenses": [
+  {
+   "name": "Real estate taxes",
+   "amount": 3.8,
+   "basis": "psf",
+   "growth": 0.03,
+   "recoverable": true
+  },
+  {
+   "name": "Insurance",
+   "amount": 0.9,
+   "basis": "psf",
+   "growth": 0.05,
+   "recoverable": true
+  },
+  {
+   "name": "Utilities",
+   "amount": 2.6,
+   "basis": "psf",
+   "growth": 0.03,
+   "recoverable": true
+  },
+  {
+   "name": "Janitorial",
+   "amount": 1.6,
+   "basis": "psf",
+   "growth": 0.03,
+   "recoverable": true
+  },
+  {
+   "name": "Repairs and maintenance",
+   "amount": 1.4,
+   "basis": "psf",
+   "growth": 0.03,
+   "recoverable": true
+  },
+  {
+   "name": "Security",
+   "amount": 0.6,
+   "basis": "psf",
+   "growth": 0.03,
+   "recoverable": true
+  },
+  {
+   "name": "Management fee",
+   "amount": 0.03,
+   "basis": "pct_egi",
+   "growth": 0.03,
+   "recoverable": false
+  }
+ ],
+ "capital": {
+  "reserves": {
+   "basis": "psf",
+   "amount": 0.25
+  },
+  "items": [
+   {
+    "name": "Lobby and restroom upgrade",
+    "amount": 900000,
+    "month": 9
+   }
+  ]
+ },
+ "debt": {
+  "sizing": "auto",
+  "ltv": 0.55,
+  "dscr": 1.35,
+  "debtYield": 0.1,
+  "rate": 0.0675,
+  "amortYears": 30,
+  "ioMonths": 12,
+  "feePct": 0.01
+ },
+ "exit": {
+  "capRate": 0.085,
+  "sellingPct": 0.02
+ },
+ "waterfall": {
+  "lpShare": 0.9,
+  "tiers": [
+   {
+    "hurdle": 0.08,
+    "promote": 0
+   },
+   {
+    "hurdle": 0.12,
+    "promote": 0.2
+   },
+   {
+    "hurdle": 0.15,
+    "promote": 0.3
+   },
+   {
+    "hurdle": null,
+    "promote": 0.4
+   }
+  ]
+ },
+ "hurdle": 0.16,
+ "scenarios": {
+  "downside": {
+   "rentGrowth": -0.015,
+   "vacancy": 0.03,
+   "exitCap": 0.005,
+   "rate": 0.0075,
+   "expenseGrowth": 0.01
+  },
+  "upside": {
+   "rentGrowth": 0.01,
+   "vacancy": -0.01,
+   "exitCap": -0.0025
+  }
+ },
+ "notes": [
+  {
+   "item": "Rent roll",
+   "source": "Sample, invented"
+  },
+  {
+   "item": "Market leasing",
+   "source": "Assumed: 60% renewal, 12 months downtime"
+  }
+ ]
+}

@@ -1,0 +1,304 @@
+{
+ "id": "retail",
+ "name": "Maple Crossing Shopping Center",
+ "assetClass": "retail",
+ "property": {
+  "sf": 92000,
+  "yearBuilt": 2001
+ },
+ "analysis": {
+  "start": "2027-01",
+  "holdYears": 5
+ },
+ "acquisition": {
+  "price": 21500000,
+  "closingPct": 0.02
+ },
+ "streams": [
+  {
+   "type": "leases",
+   "name": "Retail",
+   "vacancy": 0.03,
+   "creditLoss": 0.01,
+   "mla": {
+    "default": {
+     "market": 26,
+     "growth": 0.03,
+     "renew": 0.7,
+     "term": 60,
+     "down": 8,
+     "freeNew": 4,
+     "freeRenew": 1,
+     "tiNew": 25,
+     "tiRenew": 5,
+     "lcNew": 0.06,
+     "lcRenew": 0.03,
+     "bump": 0.03,
+     "recovery": "nnn"
+    },
+    "anchor": {
+     "market": 14.5,
+     "growth": 0.02,
+     "renew": 0.85,
+     "term": 120,
+     "down": 12,
+     "freeNew": 6,
+     "freeRenew": 0,
+     "tiNew": 20,
+     "tiRenew": 0,
+     "lcNew": 0.04,
+     "lcRenew": 0.02,
+     "bump": 0.1,
+     "bumpEvery": 5
+    },
+    "pad": {
+     "market": 42,
+     "growth": 0.025,
+     "renew": 0.85,
+     "term": 120,
+     "down": 9,
+     "freeNew": 3,
+     "freeRenew": 0,
+     "tiNew": 0,
+     "tiRenew": 0,
+     "lcNew": 0.05,
+     "lcRenew": 0.025,
+     "bump": 0.1,
+     "bumpEvery": 5
+    },
+    "junior": {
+     "market": 19.5,
+     "growth": 0.02,
+     "renew": 0.8,
+     "term": 120,
+     "down": 12,
+     "freeNew": 4,
+     "freeRenew": 0,
+     "tiNew": 15,
+     "tiRenew": 0,
+     "lcNew": 0.05,
+     "lcRenew": 0.025,
+     "bump": 0.1,
+     "bumpEvery": 5
+    }
+   },
+   "leases": [
+    {
+     "tenant": "Regional grocer",
+     "sf": 48000,
+     "start": "2014-06",
+     "end": "2034-05",
+     "rent": 13.75,
+     "bump": 0.1,
+     "recovery": "nnn",
+     "bumpEvery": 5,
+     "mla": "anchor"
+    },
+    {
+     "tenant": "Pharmacy",
+     "sf": 11000,
+     "start": "2012-03",
+     "end": "2029-02",
+     "rent": 18.5,
+     "bump": 0.0,
+     "recovery": "nnn",
+     "mla": "junior"
+    },
+    {
+     "tenant": "Quick-service restaurant (pad)",
+     "sf": 3800,
+     "start": "2019-01",
+     "end": "2033-12",
+     "rent": 40.0,
+     "bump": 0.1,
+     "recovery": "nnn",
+     "bumpEvery": 5,
+     "mla": "pad"
+    },
+    {
+     "tenant": "Fitness studio",
+     "sf": 4800,
+     "start": "2022-04",
+     "end": "2029-03",
+     "rent": 23.0,
+     "bump": 0.03,
+     "recovery": "nnn"
+    },
+    {
+     "tenant": "Dental office",
+     "sf": 3200,
+     "start": "2020-08",
+     "end": "2030-07",
+     "rent": 27.5,
+     "bump": 0.03,
+     "recovery": "nnn"
+    },
+    {
+     "tenant": "Nail salon",
+     "sf": 1600,
+     "start": "2021-02",
+     "end": "2028-01",
+     "rent": 28.0,
+     "bump": 0.03,
+     "recovery": "nnn"
+    },
+    {
+     "tenant": "Mattress retailer",
+     "sf": 4400,
+     "start": "2018-10",
+     "end": "2027-09",
+     "rent": 22.0,
+     "bump": 0.02,
+     "recovery": "nnn"
+    },
+    {
+     "tenant": "Mobile phone store",
+     "sf": 1800,
+     "start": "2023-05",
+     "end": "2028-04",
+     "rent": 31.0,
+     "bump": 0.03,
+     "recovery": "nnn"
+    },
+    {
+     "tenant": "Pizza restaurant",
+     "sf": 2400,
+     "start": "2017-07",
+     "end": "2032-06",
+     "rent": 25.5,
+     "bump": 0.025,
+     "recovery": "nnn"
+    },
+    {
+     "tenant": "Tax preparer",
+     "sf": 1500,
+     "start": "2024-01",
+     "end": "2029-12",
+     "rent": 26.0,
+     "bump": 0.03,
+     "recovery": "nnn"
+    },
+    {
+     "tenant": "Vacant",
+     "sf": 4300,
+     "leaseUp": 9
+    },
+    {
+     "tenant": "Vacant",
+     "sf": 5200,
+     "leaseUp": 14
+    }
+   ]
+  }
+ ],
+ "expenses": [
+  {
+   "name": "Real estate taxes",
+   "amount": 2.9,
+   "basis": "psf",
+   "growth": 0.03,
+   "recoverable": true
+  },
+  {
+   "name": "Insurance",
+   "amount": 0.55,
+   "basis": "psf",
+   "growth": 0.05,
+   "recoverable": true
+  },
+  {
+   "name": "Common area maintenance",
+   "amount": 2.4,
+   "basis": "psf",
+   "growth": 0.03,
+   "recoverable": true
+  },
+  {
+   "name": "Non-recoverable and legal",
+   "amount": 15000,
+   "basis": "annual",
+   "growth": 0.03,
+   "recoverable": false
+  },
+  {
+   "name": "Management fee",
+   "amount": 0.04,
+   "basis": "pct_egi",
+   "growth": 0.03,
+   "recoverable": false
+  }
+ ],
+ "capital": {
+  "reserves": {
+   "basis": "psf",
+   "amount": 0.2
+  },
+  "items": [
+   {
+    "name": "Parking lot resurfacing",
+    "amount": 380000,
+    "month": 4
+   }
+  ]
+ },
+ "debt": {
+  "sizing": "auto",
+  "ltv": 0.6,
+  "dscr": 1.3,
+  "debtYield": 0.09,
+  "rate": 0.065,
+  "amortYears": 30,
+  "ioMonths": 24,
+  "feePct": 0.0075
+ },
+ "exit": {
+  "capRate": 0.0725,
+  "sellingPct": 0.02
+ },
+ "waterfall": {
+  "lpShare": 0.9,
+  "tiers": [
+   {
+    "hurdle": 0.08,
+    "promote": 0
+   },
+   {
+    "hurdle": 0.12,
+    "promote": 0.2
+   },
+   {
+    "hurdle": 0.15,
+    "promote": 0.3
+   },
+   {
+    "hurdle": null,
+    "promote": 0.4
+   }
+  ]
+ },
+ "hurdle": 0.15,
+ "scenarios": {
+  "downside": {
+   "rentGrowth": -0.015,
+   "vacancy": 0.03,
+   "exitCap": 0.005,
+   "rate": 0.0075,
+   "expenseGrowth": 0.01
+  },
+  "upside": {
+   "rentGrowth": 0.01,
+   "vacancy": -0.01,
+   "exitCap": -0.0025
+  }
+ },
+ "notes": [
+  {
+   "item": "Rent roll",
+   "source": "Sample, invented"
+  },
+  {
+   "item": "Grocer sales and health",
+   "source": "Not modeled; check before relying on renewal"
+  }
+ ]
+}
