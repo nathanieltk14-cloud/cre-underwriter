@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRE underwriter</title>
+<meta name="claude:search" content="An interactive commercial real estate underwriting model that works for any asset class: multifamily, office, retail, industrial, net lease, self-storage, hotels and mixed-use. You edit the rent roll, unit mix or hotel drivers, expenses, debt, exit and JV waterfall, and the pro forma, levered and unlevered IRR, debt sizing, sensitivity grids, maximum bid and checks update live. It looks like a ruled planning-office worksheet on stone paper with brick-red accents, similar to an ARGUS or Excel acquisition model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#121110,#f1eee9);--mute:light-dark(#5e5852,#a8a097);--rule:light-dark(#d3cec7,#38332f);--soft:light-dark(#f3f1ee,#2a2622);--brick:light-dark(#c8371e,#e8603f);--brick-soft:light-dark(#f6dcd5,#4a2219);--dark-soft:light-dark(#dcd8d2,#3a3531)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,2.6vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+.scroll{overflow-x:auto}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:800}
+h2{font-size:clamp(22px,2.2vw,28px)}
+h3{font-size:17px;font-weight:700}
+.top{background:var(--ink);color:var(--bg);padding-block:14px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.brand{font-weight:800;font-size:15px;letter-spacing:.01em;display:flex;gap:8px;align-items:center}
+.brand i{width:14px;height:14px;background:var(--brick);display:inline-block}
+#dealName{background:transparent;border:0;border-bottom:1px solid transparent;font-size:clamp(20px,2.4vw,30px);font-weight:800;color:inherit;padding:2px 0;flex:1 1 260px}
+#dealName:hover,#dealName:focus{border-bottom-color:color-mix(in srgb,currentColor 40%,transparent);outline:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tbtn{min-height:40px;padding:0 14px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);background:transparent;border-radius:3px;font-size:14px;font-weight:600}
+.tbtn:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.chip{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);background:transparent;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff}
+.sub{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:12px}
+.seg{display:inline-flex;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:3px;overflow:hidden}
+.seg button{min-height:38px;padding:0 14px;border:0;background:transparent;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:stretch}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.verdict{display:flex;flex-direction:column;gap:16px}
+.big{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.big .v{font-size:clamp(56px,8vw,104px);font-weight:800;line-height:.9;letter-spacing:-.02em}
+.big .l{font-size:15px;color:var(--mute);padding-bottom:8px;max-width:22ch}
+.call{font-size:clamp(17px,1.6vw,20px);font-weight:600;max-width:60ch}
+.call b{color:var(--brick)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule)}
+.kpi .v{font-size:clamp(20px,2.2vw,26px);font-weight:700;line-height:1.1}
+.kpi .l{font-size:13px;color:var(--mute)}
+.chart{background:var(--panel);border:1px solid var(--rule);padding:14px 14px 6px;display:flex;flex-direction:column;min-height:300px}
+.chart h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chart h3 span{font-weight:500;font-size:13px;color:var(--mute)}
+#cf{width:100%;flex:1;min-height:250px;display:block}
+.work .wrap{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+@media(max-width:1000px){.work .wrap{grid-template-columns:minmax(0,1fr)}}
+#inputs{background:var(--panel);border:1px solid var(--rule)}
+@media(min-width:1001px){#inputs{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+#inputs details{border-bottom:1px solid var(--rule)}
+#inputs summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+#inputs summary::-webkit-details-marker{display:none}
+#inputs summary::after{content:"+";font-weight:500;color:var(--mute);font-size:20px}
+#inputs details[open]>summary::after{content:"\2212"}
+.sec{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.f{display:flex;flex-direction:column;gap:3px}
+.f label{font-size:13px;color:var(--mute)}
+.f input,.f select,td input,td select{width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--rule);background:var(--soft);border-radius:2px;font-size:16px;color:light-dark(#1d3fb8,#8fb0ff)}
+td input,td select{min-height:36px;padding:4px 6px;font-size:15px;background:transparent;border-color:transparent}
+td input:hover,td select:hover{border-color:var(--rule)}
+td input:focus,td select:focus{background:var(--soft);border-color:var(--brick);outline:0}
+.f select,td select{color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:40px}
+.chk input{width:20px;height:20px;accent-color:var(--brick)}
+.etbl{border:1px solid var(--rule)}
+.etbl table{border-collapse:collapse;width:100%;font-size:14px}
+.etbl th{font-size:12px;color:var(--mute);font-weight:600;text-align:left;padding:6px 6px;border-bottom:1px solid var(--rule);white-space:nowrap;background:var(--soft)}
+.etbl td{border-bottom:1px solid var(--rule);padding:0}
+.etbl td.x{width:36px;text-align:center}
+.del{border:0;background:transparent;color:var(--mute);width:36px;height:36px;font-size:18px}
+.del:hover{color:var(--brick)}
+.add{align-self:flex-start;min-height:38px;padding:0 12px;border:1px dashed var(--mute);background:transparent;border-radius:2px;font-size:14px;font-weight:600}
+.add:hover{border-color:var(--brick);color:var(--brick)}
+.stream{border:1px solid var(--rule);padding:12px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.stream header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stream header input{font-weight:700;font-size:16px;border:0;background:transparent;padding:4px 0;flex:1;color:var(--ink)}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);flex:none}
+.note{font-size:13px;color:var(--mute);margin:0}
+.out{display:flex;flex-direction:column;gap:clamp(16px,2vw,28px)}
+.card{background:var(--panel);border:1px solid var(--rule);padding:clamp(14px,1.8vw,22px)}
+.card>h2{margin-bottom:4px}
+.card>.note{margin-bottom:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+table.pf{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.pf th,.pf td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+.pf th:first-child,.pf td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1;white-space:normal;min-width:190px}
+.pf thead th{font-size:12px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+.pf tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
+.pf tr.key td{font-weight:800;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);font-size:15px}
+.pf tr.hd td{font-size:12px;color:var(--mute);font-weight:700;padding-top:14px;border-bottom:0}
+.pf td.neg{color:var(--brick)}
+.pf td.fwd,.pf th.fwd{color:var(--mute);background:var(--soft)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:22px;background:var(--soft);position:relative}
+.bar .t i{position:absolute;top:0;bottom:0;background:var(--ink)}
+.bar.hot .t i{background:var(--brick)}
+.bar b{font-variant-numeric:tabular-nums;font-weight:700}
+.heat{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.heat th{font-size:12px;color:var(--mute);font-weight:600;padding:6px;text-align:center}
+.heat th.r{text-align:right}
+.heat td{text-align:center;padding:10px 4px;font-weight:600;border:2px solid var(--panel)}
+.heat td.base{outline:2px solid var(--ink);outline-offset:-2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border-top:2px solid var(--ink)}
+.stat{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule)}
+.stat .v{font-size:20px;font-weight:700}
+.stat .l{font-size:13px;color:var(--mute)}
+.checks{display:flex;flex-direction:column}
+.ck{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.ck b{font-size:12px;padding:2px 8px;border-radius:2px;background:var(--ink);color:var(--bg)}
+.ck b.err{background:var(--brick);color:#fff}
+.master{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:6px}
+.master b{padding:4px 10px;background:var(--ink);color:var(--bg);border-radius:2px}
+.master b.err{background:var(--brick);color:#fff}
+table.lt{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.lt th,.lt td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.lt th:first-child,.lt td:first-child{text-align:left;white-space:normal}
+.lt th{font-size:12px;color:var(--mute);font-weight:600}
+.flag{border-left:4px solid var(--brick);padding:8px 12px;background:var(--brick-soft);font-size:14px;margin-top:12px}
+dialog{border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:0;width:min(760px,94vw);border-radius:4px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .in{padding:18px;display:flex;flex-direction:column;gap:12px}
+dialog textarea{width:100%;min-height:50vh;font:13px/1.45 ui-monospace,Consolas,monospace;padding:10px;border:1px solid var(--rule);background:var(--soft);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pbtn{min-height:42px;padding:0 16px;border:0;background:var(--brick);color:#fff;border-radius:3px;font-weight:700}
+.sbtn{min-height:42px;padding:0 16px;border:1px solid var(--rule);background:transparent;border-radius:3px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:3px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.foot{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <span class="brand"><i></i>CRE underwriter</span>
+    <input id="dealName" aria-label="Deal name" value="Loading deal">
+    <div class="tools">
+      <button class="tbtn" id="undoBtn" type="button" title="Undo (Ctrl+Z)">Undo</button>
+      <button class="tbtn" id="xlBtn" type="button">Copy to Excel</button>
+      <button class="tbtn" id="jsonBtn" type="button">Deal file</button>
+    </div>
+  </div>
+  <div class="wrap sub">
+    <div class="chips" id="presets" aria-label="Start from a sample deal"></div>
+    <div class="seg" id="scen" role="group" aria-label="Scenario">
+      <button type="button" data-s="base" aria-pressed="true">Base</button>
+      <button type="button" data-s="downside" aria-pressed="false">Downside</button>
+      <button type="button" data-s="upside" aria-pressed="false">Upside</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band hero">
+    <div class="wrap">
+      <div class="verdict">
+        <div class="big"><div class="v" id="hIrr">–</div><div class="l" id="hIrrL">Levered IRR</div></div>
+        <p class="call" id="hCall">Calculating the deal.</p>
+        <div class="kpis" id="hKpis"></div>
+        <p class="note" id="sampleNote">Sample deals use invented numbers. Edit any input, or open Deal file to paste your own.</p>
+      </div>
+      <div class="chart">
+        <h3>Cash flow to equity, by year <span id="cfNote"></span></h3>
+        <svg id="cf" role="img" aria-label="Annual cash flow to equity"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="band work" style="padding-top:0">
+    <div class="wrap">
+      <aside id="inputs" aria-label="Inputs"></aside>
+      <div class="out">
+        <div class="card"><h2>Pro forma</h2><p class="note" id="pfNote"></p><div class="scroll"><table class="pf" id="pf"></table></div></div>
+        <div class="two">
+          <div class="card"><h2 id="debtH">Debt sizing</h2><p class="note" id="debtNote"></p><div class="bars" id="debtBars"></div><div class="stats" id="debtStats" style="margin-top:16px"></div></div>
+          <div class="card"><h2>Where the profit comes from</h2><p class="note">Levered profit split into its sources.</p><div class="bars" id="attr"></div><div id="attrFlag"></div></div>
+        </div>
+        <div class="card"><h2 id="sensH">Sensitivity</h2><p class="note" id="sensNote"></p>
+          <div class="two"><div class="scroll"><table class="heat" id="g1"></table></div><div class="scroll"><table class="heat" id="g2"></table></div></div>
+        </div>
+        <div class="two">
+          <div class="card"><h2>Investor waterfall</h2><p class="note" id="wfNote"></p><div class="stats" id="wfStats"></div><div class="bars" id="wfBars" style="margin-top:16px"></div></div>
+          <div class="card"><h2>Sources, uses and breakevens</h2><p class="note">Cash at close, and the points where the deal stops working.</p><div class="scroll"><table class="lt" id="su"></table></div><div class="stats" id="beStats" style="margin-top:16px"></div></div>
+        </div>
+        <div class="card" id="revCard"><h2 id="revH">Revenue detail</h2><p class="note" id="revNote"></p><div id="revBody"></div></div>
+        <div class="two">
+          <div class="card"><h2>Checks</h2><div class="master" id="master"></div><div class="checks" id="checks"></div></div>
+          <div class="card"><h2>Assumptions and sources</h2><p class="note">Where each input came from. Anything tagged Assumed needs checking.</p><div class="scroll"><table class="lt stack" id="notes"></table></div></div>
+        </div>
+        <p class="foot">A model is a draft for a qualified professional to review, not investment advice. Monthly periods; IRR on monthly cash flows, annualized. Exit valued on the year after sale.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div class="in">
+    <h2>Deal file</h2>
+    <p class="note">Everything that defines this deal, as JSON. Copy it to save or share the deal, or paste a deal here and apply it. Claude can write this file from an offering memorandum or rent roll.</p>
+    <textarea id="dlgText" spellcheck="false" aria-label="Deal JSON"></textarea>
+    <p class="note" id="dlgErr" role="alert"></p>
+    <div class="row">
+      <button class="sbtn" type="button" id="dlgCopy">Copy</button>
+      <button class="sbtn" type="button" id="dlgClose">Close</button>
+      <button class="pbtn" type="button" id="dlgApply">Apply</button>
+    </div>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script id="cre-samples" type="application/json">[{"id":"multifamily","name":"Oakridge Commons","assetClass":"multifamily","property":{"units":220,"sf":198000,"yearBuilt":1998},"analysis":{"start":"2027-01","holdYears":5},"acquisition":{"price":52000000,"closingPct":0.02},"streams":[{"type":"units","name":"Apartments","growth":[0.035,0.035,0.03],"turnover":0.5,"vacancy":0.05,"concessions":0.01,"badDebt":0.01,"renoStart":2,"renoPace":4,"renoDown":1,"units":[{"type":"1BR / 1BA","count":80,"sf":720,"rent":1540,"market":1650,"renoCount":40,"renoCost":14000,"renoPremium":175},{"type":"2BR / 2BA","count":110,"sf":980,"rent":1925,"market":2050,"renoCount":55,"renoCost":15500,"renoPremium":195},{"type":"3BR / 2BA","count":30,"sf":1240,"rent":2360,"market":2500,"renoCount":15,"renoCost":17000,"renoPremium":215}],"otherIncome":[{"name":"Utility reimbursement","perUnit":55,"growth":0.03},{"name":"Fees and parking","perUnit":35,"growth":0.02}]}],"expenses":[{"name":"Property tax (reassessed)","amount":0.012,"basis":"pct_price","growth":0.035,"recoverable":false},{"name":"Insurance","amount":850,"basis":"per_unit","growth":0.06,"recoverable":false},{"name":"Payroll","amount":1600,"basis":"per_unit","growth":0.03,"recoverable":false},{"name":"Repairs and maintenance","amount":900,"basis":"per_unit","growth":0.03,"recoverable":false},{"name":"Utilities","amount":1100,"basis":"per_unit","growth":0.03,"recoverable":false},{"name":"General and admin","amount":350,"basis":"per_unit","growth":0.03,"recoverable":false},{"name":"Marketing","amount":150,"basis":"per_unit","growth":0.03,"recoverable":false},{"name":"Management fee","amount":0.03,"basis":"pct_egi","growth":0.03,"recoverable":false}],"capital":{"reserves":{"basis":"per_unit","amount":300,"growth":0.03},"items":[{"name":"Roofs and exterior paint","amount":650000,"month":6}]},"debt":{"sizing":"auto","ltv":0.65,"dscr":1.25,"debtYield":0.075,"rate":0.0585,"amortYears":30,"ioMonths":24,"feePct":0.01},"exit":{"capRate":0.055,"sellingPct":0.015},"waterfall":{"lpShare":0.9,"tiers":[{"hurdle":0.08,"promote":0},{"hurdle":0.12,"promote":0.2},{"hurdle":0.15,"promote":0.3},{"hurdle":null,"promote":0.4}]},"hurdle":0.15,"scenarios":{"downside":{"rentGrowth":-0.015,"vacancy":0.03,"exitCap":0.005,"rate":0.0075,"expenseGrowth":0.01},"upside":{"rentGrowth":0.01,"vacancy":-0.01,"exitCap":-0.0025}},"notes":[{"item":"Unit mix and in-place rents","source":"Sample rent roll, invented"},{"item":"Market rents","source":"Assumed from sample comps"},{"item":"Property tax","source":"Reassessed at 1.2% of price"}]},{"id":"office","name":"Lakeside Corporate Center","assetClass":"office","property":{"sf":145000,"yearBuilt":2004},"analysis":{"start":"2027-01","holdYears":5},"acquisition":{"price":21500000,"closingPct":0.02},"streams":[{"type":"leases","name":"Office","vacancy":0.03,"creditLoss":0.01,"mla":{"default":{"market":31,"growth":0.025,"renew":0.6,"term":84,"down":12,"freeNew":8,"freeRenew":3,"tiNew":60,"tiRenew":25,"lcNew":0.065,"lcRenew":0.035,"bump":0.025,"recovery":"stop"}},"leases":[{"tenant":"Regional bank operations","sf":32000,"start":"2019-04","end":"2029-03","rent":30.5,"bump":0.025,"recovery":"stop","stop":9.6},{"tenant":"Engineering firm","sf":21500,"start":"2021-07","end":"2031-06","rent":29.0,"bump":0.025,"recovery":"stop","stop":10.1},{"tenant":"Health insurer","sf":18000,"start":"2018-01","end":"2027-12","rent":28.25,"bump":0.025,"recovery":"stop","stop":9.2},{"tenant":"Law office","sf":12500,"start":"2022-02","end":"2032-01","rent":32.0,"bump":0.025,"recovery":"stop","stop":10.4},{"tenant":"Software company","sf":11000,"start":"2023-09","end":"2030-08","rent":31.5,"bump":0.025,"recovery":"stop","stop":10.6},{"tenant":"Staffing agency","sf":8500,"start":"2020-05","end":"2028-04","rent":27.75,"bump":0.025,"recovery":"stop","stop":9.8},{"tenant":"Accounting practice","sf":7200,"start":"2024-03","end":"2034-02","rent":32.5,"bump":0.025,"recovery":"stop","stop":10.8},{"tenant":"Title company","sf":5300,"start":"2021-01","end":"2027-06","rent":28.0,"bump":0.025,"recovery":"stop","stop":9.9},{"tenant":"Vacant","sf":12000,"leaseUp":10},{"tenant":"Vacant","sf":17000,"leaseUp":16}]}],"expenses":[{"name":"Real estate taxes","amount":3.8,"basis":"psf","growth":0.03,"recoverable":true},{"name":"Insurance","amount":0.9,"basis":"psf","growth":0.05,"recoverable":true},{"name":"Utilities","amount":2.6,"basis":"psf","growth":0.03,"recoverable":true},{"name":"Janitorial","amount":1.6,"basis":"psf","growth":0.03,"recoverable":true},{"name":"Repairs and maintenance","amount":1.4,"basis":"psf","growth":0.03,"recoverable":true},{"name":"Security","amount":0.6,"basis":"psf","growth":0.03,"recoverable":true},{"name":"Management fee","amount":0.03,"basis":"pct_egi","growth":0.03,"recoverable":false}],"capital":{"reserves":{"basis":"psf","amount":0.25},"items":[{"name":"Lobby and restroom upgrade","amount":900000,"month":9}]},"debt":{"sizing":"auto","ltv":0.55,"dscr":1.35,"debtYield":0.1,"rate":0.0675,"amortYears":30,"ioMonths":12,"feePct":0.01},"exit":{"capRate":0.085,"sellingPct":0.02},"waterfall":{"lpShare":0.9,"tiers":[{"hurdle":0.08,"promote":0},{"hurdle":0.12,"promote":0.2},{"hurdle":0.15,"promote":0.3},{"hurdle":null,"promote":0.4}]},"hurdle":0.16,"scenarios":{"downside":{"rentGrowth":-0.015,"vacancy":0.03,"exitCap":0.005,"rate":0.0075,"expenseGrowth":0.01},"upside":{"rentGrowth":0.01,"vacancy":-0.01,"exitCap":-0.0025}},"notes":[{"item":"Rent roll","source":"Sample, invented"},{"item":"Market leasing","source":"Assumed: 60% renewal, 12 months downtime"}]},{"id":"retail","name":"Maple Crossing Shopping Center","assetClass":"retail","property":{"sf":92000,"yearBuilt":2001},"analysis":{"start":"2027-01","holdYears":5},"acquisition":{"price":21500000,"closingPct":0.02},"streams":[{"type":"leases","name":"Retail","vacancy":0.03,"creditLoss":0.01,"mla":{"default":{"market":26,"growth":0.03,"renew":0.7,"term":60,"down":8,"freeNew":4,"freeRenew":1,"tiNew":25,"tiRenew":5,"lcNew":0.06,"lcRenew":0.03,"bump":0.03,"recovery":"nnn"},"anchor":{"market":14.5,"growth":0.02,"renew":0.85,"term":120,"down":12,"freeNew":6,"freeRenew":0,"tiNew":20,"tiRenew":0,"lcNew":0.04,"lcRenew":0.02,"bump":0.1,"bumpEvery":5},"pad":{"market":42,"growth":0.025,"renew":0.85,"term":120,"down":9,"freeNew":3,"freeRenew":0,"tiNew":0,"tiRenew":0,"lcNew":0.05,"lcRenew":0.025,"bump":0.1,"bumpEvery":5},"junior":{"market":19.5,"growth":0.02,"renew":0.8,"term":120,"down":12,"freeNew":4,"freeRenew":0,"tiNew":15,"tiRenew":0,"lcNew":0.05,"lcRenew":0.025,"bump":0.1,"bumpEvery":5}},"leases":[{"tenant":"Regional grocer","sf":48000,"start":"2014-06","end":"2034-05","rent":13.75,"bump":0.1,"recovery":"nnn","bumpEvery":5,"mla":"anchor"},{"tenant":"Pharmacy","sf":11000,"start":"2012-03","end":"2029-02","rent":18.5,"bump":0.0,"recovery":"nnn","mla":"junior"},{"tenant":"Quick-service restaurant (pad)","sf":3800,"start":"2019-01","end":"2033-12","rent":40.0,"bump":0.1,"recovery":"nnn","bumpEvery":5,"mla":"pad"},{"tenant":"Fitness studio","sf":4800,"start":"2022-04","end":"2029-03","rent":23.0,"bump":0.03,"recovery":"nnn"},{"tenant":"Dental office","sf":3200,"start":"2020-08","end":"2030-07","rent":27.5,"bump":0.03,"recovery":"nnn"},{"tenant":"Nail salon","sf":1600,"start":"2021-02","end":"2028-01","rent":28.0,"bump":0.03,"recovery":"nnn"},{"tenant":"Mattress retailer","sf":4400,"start":"2018-10","end":"2027-09","rent":22.0,"bump":0.02,"recovery":"nnn"},{"tenant":"Mobile phone store","sf":1800,"start":"2023-05","end":"2028-04","rent":31.0,"bump":0.03,"recovery":"nnn"},{"tenant":"Pizza restaurant","sf":2400,"start":"2017-07","end":"2032-06","rent":25.5,"bump":0.025,"recovery":"nnn"},{"tenant":"Tax preparer","sf":1500,"start":"2024-01","end":"2029-12","rent":26.0,"bump":0.03,"recovery":"nnn"},{"tenant":"Vacant","sf":4300,"leaseUp":9},{"tenant":"Vacant","sf":5200,"leaseUp":14}]}],"expenses":[{"name":"Real estate taxes","amount":2.9,"basis":"psf","growth":0.03,"recoverable":true},{"name":"Insurance","amount":0.55,"basis":"psf","growth":0.05,"recoverable":true},{"name":"Common area maintenance","amount":2.4,"basis":"psf","growth":0.03,"recoverable":true},{"name":"Non-recoverable and legal","amount":15000,"basis":"annual","growth":0.03,"recoverable":false},{"name":"Management fee","amount":0.04,"basis":"pct_egi","growth":0.03,"recoverable":false}],"capital":{"reserves":{"basis":"psf","amount":0.2},"items":[{"name":"Parking lot resurfacing","amount":380000,"month":4}]},"debt":{"sizing":"auto","ltv":0.6,"dscr":1.3,"debtYield":0.09,"rate":0.065,"amortYears":30,"ioMonths":24,"feePct":0.0075},"exit":{"capRate":0.0725,"sellingPct":0.02},"waterfall":{"lpShare":0.9,"tiers":[{"hurdle":0.08,"promote":0},{"hurdle":0.12,"promote":0.2},{"hurdle":0.15,"promote":0.3},{"hurdle":null,"promote":0.4}]},"hurdle":0.15,"scenarios":{"downside":{"rentGrowth":-0.015,"vacancy":0.03,"exitCap":0.005,"rate":0.0075,"expenseGrowth":0.01},"upside":{"rentGrowth":0.01,"vacancy":-0.01,"exitCap":-0.0025}},"notes":[{"item":"Rent roll","source":"Sample, invented"},{"item":"Grocer sales and health","source":"Not modeled; check before relying on renewal"}]},{"id":"industrial","name":"Route 9 Logistics Center","assetClass":"industrial","property":{"sf":250000,"yearBuilt":2008},"analysis":{"start":"2027-01","holdYears":7},"acquisition":{"price":28000000,"closingPct":0.02},"streams":[{"type":"leases","name":"Industrial","vacancy":0.02,"creditLoss":0.005,"mla":{"default":{"market":8.5,"growth":0.035,"renew":0.7,"term":84,"down":6,"freeNew":3,"freeRenew":1,"tiNew":4,"tiRenew":1.5,"lcNew":0.05,"lcRenew":0.025,"bump":0.035,"recovery":"nnn"}},"leases":[{"tenant":"Third-party logistics operator","sf":150000,"start":"2019-05","end":"2028-10","rent":6.6,"bump":0.03,"recovery":"nnn"},{"tenant":"Building products distributor","sf":100000,"start":"2022-01","end":"2032-12","rent":7.4,"bump":0.035,"recovery":"nnn"}]}],"expenses":[{"name":"Real estate taxes","amount":1.1,"basis":"psf","growth":0.03,"recoverable":true},{"name":"Insurance","amount":0.25,"basis":"psf","growth":0.05,"recoverable":true},{"name":"Common area and landscaping","amount":0.45,"basis":"psf","growth":0.03,"recoverable":true},{"name":"Management fee","amount":0.02,"basis":"pct_egi","growth":0.03,"recoverable":false}],"capital":{"reserves":{"basis":"psf","amount":0.15},"items":[{"name":"Roof section replacement","amount":450000,"month":18}]},"debt":{"sizing":"auto","ltv":0.6,"dscr":1.3,"debtYield":0.085,"rate":0.062,"amortYears":30,"ioMonths":36,"feePct":0.0075},"exit":{"capRate":0.0575,"sellingPct":0.015},"waterfall":{"lpShare":0.9,"tiers":[{"hurdle":0.08,"promote":0},{"hurdle":0.12,"promote":0.2},{"hurdle":0.15,"promote":0.3},{"hurdle":null,"promote":0.4}]},"hurdle":0.15,"scenarios":{"downside":{"rentGrowth":-0.015,"vacancy":0.03,"exitCap":0.005,"rate":0.0075,"expenseGrowth":0.01},"upside":{"rentGrowth":0.01,"vacancy":-0.01,"exitCap":-0.0025}},"notes":[{"item":"Rent roll","source":"Sample, invented"},{"item":"Market rent $8.50 NNN","source":"Assumed"}]},{"id":"net-lease","name":"Drive-thru coffee, new build","assetClass":"net_lease","property":{"sf":2400,"yearBuilt":2026},"analysis":{"start":"2027-01","holdYears":10},"acquisition":{"price":2150000,"closingPct":0.015},"streams":[{"type":"leases","name":"Net lease","vacancy":0.0,"creditLoss":0.0,"mla":{"default":{"market":46,"growth":0.02,"renew":0.8,"term":120,"down":9,"freeNew":3,"freeRenew":0,"tiNew":0,"tiRenew":0,"lcNew":0.04,"lcRenew":0.02,"bump":0.1,"bumpEvery":5,"recovery":"nnn"}},"leases":[{"tenant":"Coffee drive-thru (corporate)","sf":2400,"start":"2026-11","end":"2041-10","annualRent":118000,"bump":0.1,"bumpEvery":5,"recovery":"nnn"}]}],"expenses":[{"name":"Real estate taxes","amount":28000,"basis":"annual","growth":0.025,"recoverable":true},{"name":"Insurance","amount":4200,"basis":"annual","growth":0.04,"recoverable":true},{"name":"Landlord admin","amount":1500,"basis":"annual","growth":0.03,"recoverable":false}],"capital":{"reserves":{"basis":"annual","amount":0},"items":[]},"debt":{"sizing":"auto","ltv":0.6,"dscr":1.3,"rate":0.0625,"amortYears":25,"ioMonths":0,"feePct":0.01,"on":false},"exit":{"capRate":0.0575,"sellingPct":0.02},"waterfall":{"lpShare":0.9,"tiers":[{"hurdle":0.08,"promote":0},{"hurdle":null,"promote":0.2}]},"hurdle":0.07,"scenarios":{"downside":{"rentGrowth":-0.015,"vacancy":0.03,"exitCap":0.005,"rate":0.0075,"expenseGrowth":0.01},"upside":{"rentGrowth":0.01,"vacancy":-0.01,"exitCap":-0.0025}},"notes":[{"item":"Lease","source":"Sample 15-year NNN, 10% every 5 years"},{"item":"Financing","source":"All cash, typical of 1031 buyers"}]},{"id":"self-storage","name":"Hillside Self Storage","assetClass":"self_storage","property":{"units":640,"sf":82000,"yearBuilt":2012},"analysis":{"start":"2027-01","holdYears":5},"acquisition":{"price":11200000,"closingPct":0.02},"streams":[{"type":"units","name":"Storage units","growth":0.04,"turnover":0.6,"vacancy":0.1,"concessions":0.02,"badDebt":0.015,"units":[{"type":"5x5","count":70,"sf":25,"rent":62,"market":72},{"type":"5x10","count":150,"sf":50,"rent":98,"market":112},{"type":"10x10","count":190,"sf":100,"rent":162,"market":182},{"type":"10x15","count":110,"sf":150,"rent":205,"market":232},{"type":"10x20","count":85,"sf":200,"rent":262,"market":295},{"type":"10x30 climate","count":35,"sf":300,"rent":365,"market":410}],"otherIncome":[{"name":"Tenant insurance and fees","perUnit":11,"growth":0.02}]}],"expenses":[{"name":"Property tax (reassessed)","amount":0.011,"basis":"pct_price","growth":0.03,"recoverable":false},{"name":"Insurance","amount":0.35,"basis":"psf","growth":0.06,"recoverable":false},{"name":"Payroll","amount":145000,"basis":"annual","growth":0.03,"recoverable":false},{"name":"Utilities","amount":38000,"basis":"annual","growth":0.03,"recoverable":false},{"name":"Repairs and maintenance","amount":26000,"basis":"annual","growth":0.03,"recoverable":false},{"name":"Marketing","amount":42000,"basis":"annual","growth":0.03,"recoverable":false},{"name":"General and admin","amount":30000,"basis":"annual","growth":0.03,"recoverable":false},{"name":"Management fee","amount":0.06,"basis":"pct_egi","growth":0.03,"recoverable":false}],"capital":{"reserves":{"basis":"psf","amount":0.15},"items":[{"name":"Gate, cameras and kiosk","amount":120000,"month":3}]},"debt":{"sizing":"auto","ltv":0.6,"dscr":1.3,"debtYield":0.09,"rate":0.064,"amortYears":30,"ioMonths":24,"feePct":0.01},"exit":{"capRate":0.0625,"sellingPct":0.02},"waterfall":{"lpShare":0.9,"tiers":[{"hurdle":0.08,"promote":0},{"hurdle":0.12,"promote":0.2},{"hurdle":0.15,"promote":0.3},{"hurdle":null,"promote":0.4}]},"hurdle":0.15,"scenarios":{"downside":{"rentGrowth":-0.015,"vacancy":0.03,"exitCap":0.005,"rate":0.0075,"expenseGrowth":0.01},"upside":{"rentGrowth":0.01,"vacancy":-0.01,"exitCap":-0.0025}},"notes":[{"item":"Unit mix and street rates","source":"Sample, invented"},{"item":"Property tax","source":"Reassessed at 1.1% of price"}]},{"id":"hotel","name":"Harborview Select-Service Hotel","assetClass":"hotel","property":{"keys":165,"sf":98000,"yearBuilt":2009},"analysis":{"start":"2027-01","holdYears":5},"acquisition":{"price":31000000,"closingPct":0.02},"streams":[{"type":"hotel","name":"Hotel","keys":165,"occupancy":[0.71,0.73,0.74,0.75],"adr":172,"adrGrowth":0.035,"roomsCostPct":0.24,"departments":[{"name":"Food and beverage","pctRooms":0.06,"costPct":0.75},{"name":"Other operated","pctRooms":0.03,"costPct":0.4}]}],"expenses":[{"name":"Administrative and general","amount":0.085,"basis":"pct_egi","growth":0.03,"recoverable":false},{"name":"Sales and marketing","amount":0.075,"basis":"pct_egi","growth":0.03,"recoverable":false},{"name":"Franchise fees","amount":0.08,"basis":"pct_egi","growth":0.03,"recoverable":false},{"name":"Property operations","amount":0.04,"basis":"pct_egi","growth":0.03,"recoverable":false},{"name":"Utilities","amount":0.038,"basis":"pct_egi","growth":0.03,"recoverable":false},{"name":"Management fee","amount":0.03,"basis":"pct_egi","growth":0.03,"recoverable":false},{"name":"Property tax (reassessed)","amount":0.011,"basis":"pct_price","growth":0.03,"recoverable":false},{"name":"Insurance","amount":1500,"basis":"per_unit","growth":0.06,"recoverable":false}],"capital":{"reserves":{"basis":"pct_egi","amount":0.04},"items":[{"name":"PIP renovation","amount":2475000,"month":10}]},"debt":{"sizing":"auto","ltv":0.6,"dscr":1.4,"debtYield":0.11,"rate":0.0725,"amortYears":25,"ioMonths":0,"feePct":0.01},"exit":{"capRate":0.08,"sellingPct":0.025},"waterfall":{"lpShare":0.9,"tiers":[{"hurdle":0.08,"promote":0},{"hurdle":0.12,"promote":0.2},{"hurdle":0.15,"promote":0.3},{"hurdle":null,"promote":0.4}]},"hurdle":0.17,"scenarios":{"downside":{"rentGrowth":-0.015,"vacancy":0.03,"exitCap":0.005,"rate":0.0075,"expenseGrowth":0.01},"upside":{"rentGrowth":0.01,"vacancy":-0.01,"exitCap":-0.0025}},"notes":[{"item":"Occupancy and ADR","source":"Sample STR-style ramp, invented"},{"item":"PIP","source":"Assumed $15,000 per key"}]},{"id":"mixed-use","name":"Main & 5th Mixed-Use","assetClass":"mixed_use","property":{"sf":110000,"units":96,"yearBuilt":2018},"analysis":{"start":"2027-01","holdYears":5},"acquisition":{"price":33000000,"closingPct":0.02},"streams":[{"type":"leases","name":"Ground-floor retail","vacancy":0.04,"creditLoss":0.01,"mla":{"default":{"market":34,"growth":0.03,"renew":0.65,"term":60,"down":9,"freeNew":4,"freeRenew":1,"tiNew":40,"tiRenew":10,"lcNew":0.06,"lcRenew":0.03,"bump":0.03,"recovery":"nnn"}},"leases":[{"tenant":"Neighborhood cafe","sf":2600,"start":"2019-03","end":"2029-02","rent":36.0,"bump":0.03,"recovery":"nnn"},{"tenant":"Urgent care clinic","sf":4800,"start":"2020-06","end":"2030-05","rent":34.0,"bump":0.025,"recovery":"nnn"},{"tenant":"Bank branch","sf":3200,"start":"2018-09","end":"2028-08","rent":38.0,"bump":0.02,"recovery":"nnn"},{"tenant":"Fitness boutique","sf":1900,"start":"2022-11","end":"2027-10","rent":31.0,"bump":0.03,"recovery":"nnn"},{"tenant":"Vacant","sf":1500,"leaseUp":8}]},{"type":"units","name":"Apartments","growth":0.03,"turnover":0.45,"vacancy":0.05,"concessions":0.005,"badDebt":0.008,"units":[{"type":"Studio","count":24,"sf":520,"rent":1680,"market":1725},{"type":"1BR","count":48,"sf":740,"rent":2150,"market":2225},{"type":"2BR","count":24,"sf":1080,"rent":2890,"market":2975}],"otherIncome":[{"name":"Parking and storage","perUnit":85,"growth":0.03}]}],"expenses":[{"name":"Real estate taxes","amount":4.1,"basis":"psf","growth":0.03,"recoverable":true},{"name":"Insurance","amount":1.05,"basis":"psf","growth":0.06,"recoverable":true},{"name":"Common area maintenance","amount":0.9,"basis":"psf","growth":0.03,"recoverable":true},{"name":"Payroll","amount":1350,"basis":"per_unit","growth":0.03,"recoverable":false},{"name":"Repairs and maintenance","amount":750,"basis":"per_unit","growth":0.03,"recoverable":false},{"name":"Utilities (residential)","amount":600,"basis":"per_unit","growth":0.03,"recoverable":false},{"name":"General and admin","amount":300,"basis":"per_unit","growth":0.03,"recoverable":false},{"name":"Management fee","amount":0.03,"basis":"pct_egi","growth":0.03,"recoverable":false}],"capital":{"reserves":{"basis":"per_unit","amount":250},"items":[]},"debt":{"sizing":"auto","ltv":0.6,"dscr":1.25,"debtYield":0.08,"rate":0.0605,"amortYears":30,"ioMonths":36,"feePct":0.0075},"exit":{"capRate":0.0575,"sellingPct":0.02},"waterfall":{"lpShare":0.9,"tiers":[{"hurdle":0.08,"promote":0},{"hurdle":0.12,"promote":0.2},{"hurdle":0.15,"promote":0.3},{"hurdle":null,"promote":0.4}]},"hurdle":0.15,"scenarios":{"downside":{"rentGrowth":-0.015,"vacancy":0.03,"exitCap":0.005,"rate":0.0075,"expenseGrowth":0.01},"upside":{"rentGrowth":0.01,"vacancy":-0.01,"exitCap":-0.0025}},"notes":[{"item":"Retail rent roll and unit mix","source":"Sample, invented"},{"item":"Recoveries","source":"Retail pays its pro rata share of taxes, insurance and CAM"}]}]</script>
+<script id="cre-deal" type="application/json"></script>
+<script>/* CRE Underwriter engine. Pure functions, no DOM. Runs in a browser (window.CRE) or Node (require).
+ *
+ * One deal object in, one results object out. Revenue is built at the level income is earned:
+ *   leases  - lease-by-lease with rollover, renewal probability, downtime, free rent, TI/LC, recoveries
+ *   units   - unit mix with loss-to-lease burn-off, renovation program, lease-up, other income
+ *   hotel   - keys x occupancy x ADR x days, departmental revenue and expense
+ * A property can carry several streams (mixed-use). Everything below revenue is shared:
+ * expenses, capital, debt sizing, exit, returns, attribution, waterfall, sensitivities, checks.
+ * Periods are monthly. Returns are computed on monthly cash flows and annualized.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.CRE = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const num = (v, d = 0) => (v === '' || v == null || isNaN(+v)) ? d : +v;
+  const sum = a => a.reduce((s, x) => s + x, 0);
+  const zeros = n => new Array(n).fill(0);
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+  function parseYM(s) { const m = /^(\d{4})-(\d{1,2})/.exec(String(s || '')); return m ? { y: +m[1], m: +m[2] } : null; }
+  function monthIndex(s, start) { const a = parseYM(s), b = parseYM(start); if (!a || !b) return null; return (a.y - b.y) * 12 + (a.m - b.m); }
+  function addMonths(start, i) { const b = parseYM(start) || { y: 2027, m: 1 }; const t = b.y * 12 + (b.m - 1) + i; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); }
+  function daysInMonth(start, i) { const [y, m] = addMonths(start, i).split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+
+  // Stepwise annual growth. g is a rate or an array of rates by analysis year (last one carries).
+  function gf(g, i, delta = 0) {
+    const yrs = Math.floor(i / 12);
+    if (!Array.isArray(g)) return Math.pow(1 + num(g) + delta, yrs);
+    let f = 1;
+    for (let y = 0; y < yrs; y++) f *= 1 + num(g[Math.min(y, g.length - 1)]) + delta;
+    return f;
+  }
+
+  const DEFAULT_MLA = { market: 30, growth: 0.03, renew: 0.65, term: 60, down: 6, freeNew: 3, freeRenew: 1, tiNew: 30, tiRenew: 10, lcNew: 0.06, lcRenew: 0.03, bump: 0.03, bumpEvery: 1, recovery: 'nnn' };
+
+  // ---------- scenarios ----------
+  function applyScenario(deal, name, ov) {
+    const d = clone(deal);
+    const s = (name && name !== 'base' && (d.scenarios || {})[name]) || {};
+    ov = ov || {};
+    d._delta = { growth: num(s.rentGrowth) + num(ov.growth), vacancy: num(s.vacancy) + num(ov.vacancy), expGrowth: num(s.expenseGrowth) };
+    d.exit = d.exit || {}; d.debt = d.debt || {}; d.acquisition = d.acquisition || {};
+    d.exit.capRate = num(d.exit.capRate, 0.065) + num(s.exitCap);
+    d.debt.rate = num(d.debt.rate) + num(s.rate);
+    if (ov.price != null) d.acquisition.price = ov.price;
+    if (ov.exitCap != null) d.exit.capRate = ov.exitCap + num(s.exitCap);
+    return d;
+  }
+
+  // ---------- revenue streams ----------
+  function leaseStream(s, ctx, R) {
+    const { N, H, start, dl } = ctx;
+    const leases = (s.leases || []).filter(l => num(l.sf) > 0);
+    const leasedSf = sum(leases.map(l => num(l.sf)));
+    const propSf = ctx.sf || leasedSf;
+    const mlas = s.mla || {};
+    const getM = k => Object.assign({}, DEFAULT_MLA, mlas.default || {}, (k && mlas[k]) || {});
+    const pbr = zeros(N), absVac = zeros(N), free = zeros(N), rec = zeros(N), ti = zeros(N), lc = zeros(N), occSf = zeros(N), contract = zeros(N);
+    const expiries = zeros(Math.ceil(N / 12));
+    const detail = [];
+    for (const L of leases) {
+      const sf = num(L.sf), m = getM(L.mla), g = num(m.growth) + dl.growth;
+      const mkt = i => num(m.market) * gf(g, i);
+      const share = propSf ? sf / propSf : 0;
+      const vacant = !L.tenant || /^vacant/i.test(L.tenant) || !L.end;
+      const segs = [];
+      let rentNow = 0;
+      if (!vacant) {
+        const s0 = monthIndex(L.start, start), e0 = monthIndex(L.end, start);
+        let r = num(L.rent);
+        if (!r && num(L.annualRent)) r = num(L.annualRent) / sf;
+        segs.push({ s: s0 == null ? -1 : s0, e: e0, rent: r, bump: num(L.bump), every: Math.max(1, num(L.bumpEvery, 1)) * 12, steps: L.steps, rec: L.recovery || 'nnn', stop: num(L.stop), free: num(L.free), spec: false, ti: 0, lc: 0 });
+        rentNow = r;
+        if (e0 != null && e0 >= 0 && e0 < N) expiries[Math.floor(e0 / 12)] += sf;
+      }
+      let prevEnd = vacant ? null : segs[0].e, first = vacant;
+      for (let guard = 0; guard < 200; guard++) {
+        let ns, p;
+        if (first) { ns = Math.max(0, Math.round(num(L.leaseUp, num(m.down)))); p = 0; first = false; }
+        else { if (prevEnd == null || prevEnd >= N - 1) break; p = clamp(num(m.renew), 0, 1); ns = Math.max(0, prevEnd + 1 + Math.round((1 - p) * num(m.down))); }
+        if (ns > N - 1) break;
+        const term = Math.max(1, Math.round(num(m.term, 60)));
+        const r0 = mkt(ns), bump = num(m.bump), every = Math.max(1, num(m.bumpEvery, 1)) * 12;
+        const seg = { s: ns, e: ns + term - 1, rent: r0, bump, every, rec: m.recovery || 'nnn', stop: 0, free: p * num(m.freeRenew) + (1 - p) * num(m.freeNew), spec: true, p };
+        seg.ti = (p * num(m.tiRenew) + (1 - p) * num(m.tiNew)) * gf(g, ns) * sf;
+        let agg = 0; for (let k = 0; k < term; k++) agg += r0 * Math.pow(1 + bump, Math.floor(k / every)) * sf / 12;
+        seg.lc = (p * num(m.lcRenew) + (1 - p) * num(m.lcNew)) * agg;
+        if (seg.rec === 'stop') seg.stop = propSf ? R[Math.min(ns, N - 1)] * 12 / propSf : 0;
+        segs.push(seg); prevEnd = seg.e;
+      }
+      for (const sg of segs) if (sg.s >= 0 && sg.s < N) { ti[sg.s] += sg.ti || 0; lc[sg.s] += sg.lc || 0; }
+      for (let i = 0; i < N; i++) {
+        const sg = segs.find(x => x.s <= i && (x.e == null || i <= x.e));
+        if (!sg) { const v = mkt(i) * sf / 12; pbr[i] += v; absVac[i] += v; continue; }
+        const ref = sg.s > 0 ? sg.s : 0;
+        let psf = sg.rent * Math.pow(1 + sg.bump, Math.floor((i - sg.s) / sg.every) - Math.floor((ref - sg.s) / sg.every));
+        if (Array.isArray(sg.steps) && sg.steps.length) {
+          for (const st of sg.steps) { const k = monthIndex(st.date, start); if (k != null && k <= i) psf = num(st.rent, psf); }
+        }
+        const mb = psf * sf / 12;
+        pbr[i] += mb; contract[i] += mb; occSf[i] += sf;
+        const k = i - ref, fm = sg.free;
+        if (k < Math.floor(fm)) free[i] -= mb; else if (k < fm) free[i] -= mb * (fm - Math.floor(fm));
+        if (sg.rec === 'nnn') rec[i] += share * R[i];
+        else if (sg.rec === 'stop') rec[i] += Math.max(0, share * R[i] - sg.stop * sf / 12);
+      }
+      const e0 = vacant ? null : monthIndex(L.end, start);
+      detail.push({ tenant: L.tenant || 'Vacant', sf, rent: rentNow, market: num(m.market), mtm: rentNow ? num(m.market) / rentNow - 1 : null, monthsLeft: e0 == null ? 0 : Math.max(0, e0 + 1), recovery: L.recovery || 'nnn', vacant });
+    }
+    const vr = clamp(num(s.vacancy) + dl.vacancy, 0, 1), cr = num(s.creditLoss);
+    const genVac = pbr.map((x, i) => -Math.max(0, vr * (x + rec[i]) - absVac[i]));
+    const credit = pbr.map((x, i) => -cr * (x - absVac[i] + free[i] + rec[i]));
+    const egi = pbr.map((x, i) => x - absVac[i] + free[i] + rec[i] + genVac[i] + credit[i]);
+    const occ0 = detail.filter(x => !x.vacant);
+    const rentW = sum(occ0.map(x => x.rent * x.sf));
+    const walt = rentW ? sum(occ0.map(x => x.rent * x.sf * x.monthsLeft)) / rentW / 12 : 0;
+    const physOcc = occSf.map(x => propSf ? x / leasedSf : 0);
+    const name = s.name || 'Leases';
+    return {
+      name, type: 'leases', egi, potential: pbr.map((x, i) => x + rec[i]),
+      lines: [
+        { label: name + ': potential base rent', m: pbr },
+        { label: 'Absorption and turnover vacancy', m: absVac.map(x => -x) },
+        { label: 'Free rent', m: free },
+        { label: 'Expense recoveries', m: rec },
+        { label: 'General vacancy', m: genVac },
+        { label: 'Credit loss', m: credit }
+      ].filter(l => l.m.some(x => Math.abs(x) > 0.005)),
+      expenses: [],
+      capital: [{ label: 'Tenant improvements', m: ti }, { label: 'Leasing commissions', m: lc }],
+      occupancy: physOcc,
+      stats: { leasedSf, sf: propSf, occupancy0: physOcc[0], walt, inPlaceRentPsf: occ0.length ? rentW / sum(occ0.map(x => x.sf)) : 0, tenants: occ0.length, expiries: expiries.slice(0, Math.ceil(H / 12)).map(x => leasedSf ? x / leasedSf : 0) },
+      detail
+    };
+  }
+
+  function unitStream(s, ctx) {
+    const { N, dl } = ctx;
+    const rows = (s.units || []).filter(r => num(r.count) > 0);
+    const g = s.growth == null ? 0.03 : s.growth;
+    const t = clamp(num(s.turnover, 0.5), 0, 1);
+    const total = sum(rows.map(r => num(r.count)));
+    // renovation program: shared pace across rows, rows filled in order
+    const renoStart = Math.max(0, Math.round(num(s.renoStart))), down = Math.max(0, Math.round(num(s.renoDown, 1)));
+    const want = rows.map(r => Math.min(num(r.renoCount), num(r.count)));
+    let pace = num(s.renoPace); const totalReno = sum(want); if (pace <= 0) pace = totalReno;
+    const rowStarts = rows.map(() => zeros(N));
+    const left = want.slice();
+    for (let i = renoStart; i < N && sum(left) > 0; i++) {
+      let cap = pace;
+      for (let r = 0; r < rows.length && cap > 0; r++) { const n = Math.min(cap, left[r]); rowStarts[r][i] += n; left[r] -= n; cap -= n; }
+    }
+    const gpr = zeros(N), ltl = zeros(N), downL = zeros(N), offlineT = zeros(N), renoCost = zeros(N);
+    rows.forEach((r, ri) => {
+      const count = num(r.count), market = num(r.market, num(r.rent)), rent = num(r.rent, market);
+      const ltl0 = market > 0 ? 1 - rent / market : 0;
+      let started = 0;
+      const cum = zeros(N);
+      for (let i = 0; i < N; i++) { started += rowStarts[ri][i]; cum[i] = started; renoCost[i] += rowStarts[ri][i] * num(r.renoCost); }
+      for (let i = 0; i < N; i++) {
+        const done = i - down >= 0 ? cum[i - down] : 0;
+        const off = cum[i] - done;
+        const mk = market * gf(g, i, dl.growth), eff = mk * (1 - ltl0 * Math.pow(1 - t / 12, i));
+        const prem = num(r.renoPremium) * gf(g, i, dl.growth);
+        gpr[i] += count * mk + done * prem;
+        ltl[i] += (count - done - off) * (mk - eff);
+        downL[i] += off * mk;
+        offlineT[i] += off;
+      }
+    });
+    const v = clamp(num(s.vacancy, 0.05) + dl.vacancy, 0, 1);
+    const lu = s.leaseUp || {}, luM = Math.round(num(lu.months)), occ0 = clamp(num(lu.startOcc, 1 - v), 0, 1);
+    const vacRate = zeros(N).map((_, i) => luM > 0 && i < luM ? clamp(1 - (occ0 + (1 - v - occ0) * (i / luM)), 0, 1) : v);
+    const base = gpr.map((x, i) => x - ltl[i] - downL[i]);
+    const vac = base.map((x, i) => -vacRate[i] * x);
+    const conc = base.map((x, i) => -num(s.concessions) * (x + vac[i]));
+    const bad = base.map((x, i) => -num(s.badDebt) * (x + vac[i]));
+    const occUnits = offlineT.map((o, i) => (total - o) * (1 - vacRate[i]));
+    const other = (s.otherIncome || []).map(o => ({ label: o.name || 'Other income', m: occUnits.map((u, i) => u * num(o.perUnit) * gf(o.growth == null ? g : o.growth, i)) }));
+    const egi = base.map((x, i) => x + vac[i] + conc[i] + bad[i] + sum(other.map(o => o.m[i])));
+    const name = s.name || 'Units';
+    const avg = k => total ? sum(rows.map(r => num(r[k], num(r.market)) * num(r.count))) / total : 0;
+    return {
+      name, type: 'units', egi, potential: gpr.map((x, i) => x + sum(other.map(o => o.m[i])) / Math.max(1e-9, 1 - vacRate[i])),
+      lines: [
+        { label: name + ': gross potential rent', m: gpr },
+        { label: 'Loss to lease', m: ltl.map(x => -x) },
+        { label: 'Renovation downtime', m: downL.map(x => -x) },
+        { label: 'Vacancy', m: vac },
+        { label: 'Concessions', m: conc },
+        { label: 'Bad debt', m: bad },
+        ...other
+      ].filter(l => l.m.some(x => Math.abs(x) > 0.005)),
+      expenses: [],
+      capital: [{ label: 'Unit renovations', m: renoCost }],
+      occupancy: vacRate.map((x, i) => total ? (1 - x) * (total - offlineT[i]) / total : 0),
+      stats: { units: total, avgRent: avg('rent'), avgMarket: avg('market'), lossToLease: avg('market') ? 1 - avg('rent') / avg('market') : 0, renovations: totalReno, occupancy0: 1 - vacRate[0] },
+      detail: rows.map(r => ({ type: r.type, count: num(r.count), sf: num(r.sf), rent: num(r.rent), market: num(r.market), reno: num(r.renoCount) }))
+    };
+  }
+
+  function hotelStream(s, ctx) {
+    const { N, start, dl } = ctx;
+    const keys = num(s.keys, ctx.keys);
+    const occArr = Array.isArray(s.occupancy) ? s.occupancy : [num(s.occupancy, 0.7)];
+    const occ = i => clamp(num(occArr[Math.min(Math.floor(i / 12), occArr.length - 1)]) - dl.vacancy, 0, 1);
+    const adr = i => num(s.adr) * gf(s.adrGrowth == null ? 0.03 : s.adrGrowth, i, dl.growth);
+    const rooms = zeros(N).map((_, i) => keys * occ(i) * adr(i) * daysInMonth(start, i));
+    const others = (s.departments || []).map(d => ({ label: d.name || 'Other revenue', m: rooms.map(x => x * num(d.pctRooms)), cost: num(d.costPct) }));
+    const egi = rooms.map((x, i) => x + sum(others.map(o => o.m[i])));
+    const name = s.name || 'Hotel';
+    const y1 = a => sum(a.slice(0, 12));
+    const roomNights = sum(zeros(12).map((_, i) => keys * daysInMonth(start, i)));
+    return {
+      name, type: 'hotel', egi, potential: rooms.map((x, i) => (x / Math.max(1e-9, occ(i))) + sum(others.map(o => o.m[i])) / Math.max(1e-9, occ(i))),
+      lines: [{ label: name + ': rooms revenue', m: rooms }, ...others.map(o => ({ label: o.label, m: o.m }))],
+      expenses: [{ label: 'Rooms department expense', m: rooms.map(x => x * num(s.roomsCostPct, 0.25)) }, ...others.map(o => ({ label: o.label + ' department expense', m: o.m.map(x => x * o.cost) }))].filter(l => l.m.some(x => x > 0)),
+      capital: [],
+      occupancy: zeros(N).map((_, i) => occ(i)),
+      stats: { keys, occupancy0: occ(0), adr0: num(s.adr), revpar1: roomNights ? y1(rooms) / roomNights : 0, adr1: sum(zeros(12).map((_, i) => occ(i) * keys * daysInMonth(start, i))) ? y1(rooms) / sum(zeros(12).map((_, i) => occ(i) * keys * daysInMonth(start, i))) : 0 },
+      detail: []
+    };
+  }
+
+  // ---------- helpers for expenses, debt, returns ----------
+  function basisAmount(e, ctx, i) {
+    const a = num(e.amount), f = gf(e.growth == null ? 0.03 : e.growth, i, ctx.dl.expGrowth);
+    switch (e.basis) {
+      case 'psf': return a * ctx.sf / 12 * f;
+      case 'per_unit': return a * ctx.units / 12 * f;
+      case 'pct_price': return a * ctx.price / 12 * f;
+      case 'pct_egi': return 0;
+      default: return a / 12 * f; // annual
+    }
+  }
+
+  function pmtFactor(r, n) { return n <= 0 ? 0 : (r === 0 ? 1 / n : r / (1 - Math.pow(1 + r, -n))); }
+
+  function irr(cf) { // monthly flows -> annualized IRR, or null
+    if (!cf.some(x => x < 0) || !cf.some(x => x > 0)) return null;
+    const npv = r => { let s = 0, d = 1; for (let t = 0; t < cf.length; t++) { s += cf[t] / d; d *= 1 + r; } return s; };
+    let lo = -0.5, hi = 0.5, flo = npv(lo), fhi = npv(hi);
+    if (!isFinite(flo) || !isFinite(fhi) || flo * fhi > 0) return null;
+    for (let k = 0; k < 120; k++) {
+      const mid = (lo + hi) / 2, f = npv(mid);
+      if (Math.abs(f) < 1e-6 || hi - lo < 1e-12) { lo = hi = mid; break; }
+      if (f * flo > 0) { lo = mid; flo = f; } else { hi = mid; }
+    }
+    return Math.pow(1 + (lo + hi) / 2, 12) - 1;
+  }
+
+  function waterfall(flows, W) {
+    W = W || {};
+    const lp = clamp(num(W.lpShare, 0.9), 0, 1), gpS = 1 - lp;
+    let tiers = (W.tiers && W.tiers.length ? W.tiers : [{ hurdle: 0.08, promote: 0 }, { hurdle: 0.12, promote: 0.2 }, { hurdle: null, promote: 0.3 }]).map(t => ({ hurdle: t.hurdle === '' || t.hurdle == null ? null : num(t.hurdle), promote: clamp(num(t.promote), 0, 1) }));
+    const capped = tiers.filter(t => t.hurdle != null).sort((a, b) => a.hurdle - b.hurdle);
+    const residual = tiers.find(t => t.hurdle == null) || { hurdle: null, promote: capped.length ? capped[capped.length - 1].promote : 0 };
+    tiers = [...capped, residual];
+    let bal = tiers.map(() => 0);
+    const lpCF = [], gpCF = [], byTier = tiers.map(t => ({ hurdle: t.hurdle, promote: t.promote, lp: 0, gp: 0 }));
+    let maxGap = 0;
+    flows.forEach((c, t) => {
+      if (t > 0) bal = bal.map((b, k) => tiers[k].hurdle == null ? 0 : b * Math.pow(1 + tiers[k].hurdle, 1 / 12));
+      if (c < 0) {
+        const l = -c * lp;
+        lpCF[t] = -l; gpCF[t] = -(-c * gpS);
+        bal = bal.map((b, k) => tiers[k].hurdle == null ? 0 : b + l);
+        return;
+      }
+      let rem = c, lpD = 0, gpD = 0;
+      for (let k = 0; k < tiers.length && rem > 1e-9; k++) {
+        const lpFrac = (1 - tiers[k].promote) * lp;
+        let take;
+        if (tiers[k].hurdle == null) take = rem;
+        else { if (bal[k] <= 1e-9) continue; take = lpFrac > 0 ? Math.min(rem, bal[k] / lpFrac) : rem; }
+        const l = take * lpFrac, g = take - l;
+        lpD += l; gpD += g; rem -= take; byTier[k].lp += l; byTier[k].gp += g;
+        bal = bal.map((b, j) => tiers[j].hurdle == null ? 0 : Math.max(0, b - l));
+      }
+      lpCF[t] = lpD; gpCF[t] = gpD;
+      maxGap = Math.max(maxGap, Math.abs(lpD + gpD - c));
+    });
+    const inv = a => -sum(a.filter(x => x < 0)), out = a => sum(a.filter(x => x > 0));
+    return {
+      lpShare: lp, tiers: byTier,
+      lp: { cf: lpCF, irr: irr(lpCF), em: inv(lpCF) ? out(lpCF) / inv(lpCF) : 0, invested: inv(lpCF), distributed: out(lpCF) },
+      gp: { cf: gpCF, irr: irr(gpCF), em: inv(gpCF) ? out(gpCF) / inv(gpCF) : 0, invested: inv(gpCF), distributed: out(gpCF) },
+      tieGap: maxGap
+    };
+  }
+
+  const annual = (m, years) => zeros(years).map((_, y) => sum(m.slice(y * 12, y * 12 + 12)));
+
+  // ---------- core model ----------
+  function core(input, scenario, ov) {
+    const d = applyScenario(input, scenario, ov);
+    const dl = d._delta;
+    const P = d.property || {}, A = d.acquisition, D = d.debt, X = d.exit;
+    const years = clamp(Math.round(num((d.analysis || {}).holdYears, 5)), 1, 30);
+    const H = years * 12, N = H + 12, start = (d.analysis || {}).start || '2027-01';
+    const price = num(A.price);
+    const streamsIn = d.streams || [];
+    const leaseSf = sum(streamsIn.filter(s => s.type === 'leases').flatMap(s => (s.leases || []).map(l => num(l.sf))));
+    const ctx = { d, dl, N, H, start, price, sf: num(P.sf) || leaseSf, units: num(P.units) || num(P.keys), keys: num(P.keys) };
+
+    // fixed-basis expenses first (they drive recoveries)
+    const exps = (d.expenses || []).map(e => ({ e, label: e.name || 'Expense', m: zeros(N).map((_, i) => basisAmount(e, ctx, i)) }));
+    const R = zeros(N).map((_, i) => sum(exps.filter(x => x.e.recoverable && x.e.basis !== 'pct_egi').map(x => x.m[i])));
+
+    const streams = streamsIn.map(s => s.type === 'leases' ? leaseStream(s, ctx, R) : s.type === 'hotel' ? hotelStream(s, ctx) : unitStream(s, ctx));
+    const propOther = (P.otherIncome || []).map(o => ({ label: o.name || 'Other income', m: zeros(N).map((_, i) => basisAmount(o, ctx, i)) }));
+    const egi = zeros(N).map((_, i) => sum(streams.map(s => s.egi[i])) + sum(propOther.map(o => o.m[i])));
+    for (const x of exps) if (x.e.basis === 'pct_egi') x.m = egi.map(v => v * num(x.e.amount));
+    const expLines = [...streams.flatMap(s => s.expenses), ...exps.map(x => ({ label: x.label, m: x.m, recoverable: !!x.e.recoverable && x.e.basis !== 'pct_egi' }))];
+    const opex = zeros(N).map((_, i) => sum(expLines.map(l => l.m[i])));
+    const noi = egi.map((v, i) => v - opex[i]);
+
+    // capital below NOI
+    const C = d.capital || {};
+    const resv = C.reserves || {};
+    const reserves = zeros(N).map((_, i) => resv.basis === 'pct_egi' ? num(resv.amount) * egi[i] : basisAmount(Object.assign({}, resv, { basis: resv.basis || 'annual' }), ctx, i));
+    const items = zeros(N);
+    for (const it of C.items || []) { const k = it.date ? monthIndex(it.date, start) : Math.round(num(it.month)); if (k != null && k >= 0 && k < N) items[k] += num(it.amount); }
+    const capLines = [{ label: 'Replacement reserves', m: reserves }, ...streams.flatMap(s => s.capital), { label: 'Capital projects', m: items }]
+      .filter(l => l.m.some(x => Math.abs(x) > 0.005));
+    const capital = zeros(N).map((_, i) => sum(capLines.map(l => l.m[i])));
+    const cfbd = noi.map((v, i) => v - capital[i]);
+
+    // debt sizing and schedule
+    const closing = num(A.closingPct, 0.02) * price + num(A.closingFixed);
+    const noi1 = sum(noi.slice(0, 12)), lenderNoi = noi1 - sum(reserves.slice(0, 12));
+    const rate = num(D.rate), am = num(D.amortYears, 30), io = Math.round(num(D.ioMonths));
+    const constant = am > 0 ? 12 * pmtFactor(rate / 12, am * 12) : rate;
+    const tests = [];
+    if (num(D.ltv) > 0) tests.push({ name: 'LTV', limit: num(D.ltv), amount: num(D.ltv) * price });
+    if (num(D.ltc) > 0) tests.push({ name: 'LTC', limit: num(D.ltc), amount: num(D.ltc) * (price + closing + sum(capital.slice(0, H)) - sum(reserves.slice(0, H))) });
+    if (num(D.dscr) > 0 && constant > 0) tests.push({ name: 'DSCR', limit: num(D.dscr), amount: Math.max(0, lenderNoi) / (num(D.dscr) * constant) });
+    if (num(D.debtYield) > 0) tests.push({ name: 'Debt yield', limit: num(D.debtYield), amount: Math.max(0, lenderNoi) / num(D.debtYield) });
+    const on = D.on !== false && (D.sizing === 'manual' ? num(D.amount) > 0 : tests.length > 0);
+    const maxLoan = tests.length ? Math.min(...tests.map(t => t.amount)) : Infinity;
+    const loan = !on ? 0 : D.sizing === 'manual' ? num(D.amount) : Math.max(0, maxLoan);
+    const binding = tests.length ? tests.reduce((a, b) => (b.amount < a.amount ? b : a)).name : null;
+    const fee = num(D.feePct) * loan;
+    const pay = am > 0 ? loan * pmtFactor(rate / 12, am * 12) : 0;
+    const interest = zeros(H), principal = zeros(H), open = zeros(H), close = zeros(H);
+    let bal = loan;
+    for (let i = 0; i < H; i++) {
+      open[i] = bal; interest[i] = bal * rate / 12;
+      principal[i] = i < io || am <= 0 ? 0 : Math.min(bal, pay - interest[i]);
+      bal -= principal[i]; close[i] = bal;
+    }
+    const ds = interest.map((x, i) => x + principal[i]);
+
+    // exit
+    const fwdNoi = sum(noi.slice(H, H + 12));
+    const capRate = num(X.capRate, 0.065);
+    const exitValue = capRate > 0 ? fwdNoi / capRate : 0;
+    const sellCosts = num(X.sellingPct, 0.02) * exitValue;
+    const netSale = exitValue - sellCosts;
+
+    // sources and uses
+    const uses = [{ label: 'Purchase price', v: price }, { label: 'Closing costs', v: closing }, { label: 'Loan fees', v: fee }];
+    const totalUses = sum(uses.map(u => u.v));
+    const equity = totalUses - loan;
+    const sources = [{ label: 'Senior loan', v: loan }, { label: 'Equity', v: equity }];
+
+    // cash flows (t = 0 close, t = 1..H month ends)
+    const unlev = [-(price + closing), ...cfbd.slice(0, H)]; unlev[H] += netSale;
+    const lev = [-equity, ...cfbd.slice(0, H).map((v, i) => v - ds[i])]; lev[H] += netSale - bal;
+    const uIrr = irr(unlev), lIrr = irr(lev);
+    const inv = a => -sum(a.filter(x => x < 0)), out = a => sum(a.filter(x => x > 0));
+    let cum = 0, peak = 0; for (const x of lev) { cum += x; peak = Math.max(peak, -cum); }
+    const cfadY = annual(cfbd.map((v, i) => i < H ? v - ds[i] : 0), years);
+    const noiY = annual(noi, years + 1), dsY = annual(ds, years);
+    const goingIn = price ? noi1 / price : 0;
+    const allIn = price + closing + sum(capital.slice(0, H)) - sum(reserves.slice(0, H));
+    const levProfit = sum(lev), unlevProfit = sum(unlev);
+    const attribution = [
+      { label: 'NOI growth', v: goingIn > 0 ? fwdNoi / goingIn - price : 0 },
+      { label: 'Cap rate movement', v: goingIn > 0 && capRate > 0 ? fwdNoi / capRate - fwdNoi / goingIn : 0 },
+      { label: 'Cash flow during hold', v: sum(cfbd.slice(0, H)) },
+      { label: 'Transaction costs', v: -(closing + sellCosts) },
+      { label: 'Leverage', v: levProfit - unlevProfit }
+    ];
+
+    const occ = zeros(N).map((_, i) => {
+      const w = streams.map(s => Math.max(0, s.egi.slice(0, 12).reduce((a, b) => a + b, 0)));
+      const tw = sum(w); return tw ? sum(streams.map((s, k) => s.occupancy[i] * w[k])) / tw : 0;
+    });
+
+    const potential1 = sum(zeros(12).map((_, i) => sum(streams.map(s => s.potential[i])) + sum(propOther.map(o => o.m[i]))));
+    const wf = waterfall(lev, d.waterfall);
+
+    const checks = [
+      { name: 'Sources equal uses', ok: Math.abs(sum(sources.map(s => s.v)) - totalUses) < 0.5 },
+      { name: 'Loan within sizing tests', ok: !on || D.sizing !== 'manual' || loan <= maxLoan + 0.5, detail: D.sizing === 'manual' && loan > maxLoan ? 'Manual loan exceeds the binding test' : '' },
+      { name: 'Loan balance rolls each month', ok: open.every((o, i) => Math.abs(o - principal[i] - close[i]) < 0.01) },
+      { name: 'Waterfall distributes all cash', ok: wf.tieGap < 0.5 },
+      { name: 'Occupancy between 0 and 100%', ok: occ.every(o => o >= -1e-9 && o <= 1 + 1e-9) },
+      { name: 'Leased area within property area', ok: !ctx.sf || leaseSf <= ctx.sf + 0.5, detail: leaseSf > ctx.sf ? 'Rent roll SF exceeds property SF' : '' },
+      { name: 'Equity is positive', ok: equity > 0 },
+      { name: 'Returns solve', ok: lIrr != null && uIrr != null },
+      { name: 'Scenario is valid', ok: ['base', 'downside', 'upside'].includes(scenario || 'base') }
+    ];
+
+    return {
+      deal: d, scenario: scenario || 'base', start, years, H, N, ctx,
+      streams, propOther, expLines, capLines,
+      m: { egi, opex, noi, reserves, capital, cfbd, ds, interest, principal, balance: close, occ },
+      y: { egi: annual(egi, years + 1), opex: annual(opex, years + 1), noi: noiY, capital: annual(capital, years), cfbd: annual(cfbd, years), ds: dsY, cfad: cfadY },
+      debt: { on, loan, binding, tests, maxLoan, rate, amortYears: am, ioMonths: io, fee, constant, balanceAtExit: bal, dscr1: dsY[0] ? noiY[0] / dsY[0] : null, minDscr: dsY.length && dsY.every(x => x > 0) ? Math.min(...dsY.map((x, y) => noiY[y] / x)) : null, debtYield1: loan ? noi1 / loan : null, ltv: price ? loan / price : 0 },
+      exit: { fwdNoi, capRate, value: exitValue, sellCosts, netSale, balance: bal, toEquity: netSale - bal },
+      su: { uses, sources, totalUses, equity, closing },
+      flows: { unlev, lev },
+      returns: { unlevIrr: uIrr, levIrr: lIrr, unlevEm: inv(unlev) ? out(unlev) / inv(unlev) : 0, levEm: inv(lev) ? out(lev) / inv(lev) : 0, levProfit, unlevProfit, peakEquity: peak, goingInCap: goingIn, yieldOnCost: allIn ? fwdNoi / allIn : 0, avgCoc: equity > 0 ? sum(cfadY) / years / equity : 0, coc1: equity > 0 ? cfadY[0] / equity : 0, noi1, allIn },
+      attribution, waterfall: wf, checks,
+      breakevenOcc: potential1 ? (sum(opex.slice(0, 12)) + sum(ds.slice(0, 12))) / potential1 : null
+    };
+  }
+
+  // ---------- analysis: sensitivities, max bid, breakevens ----------
+  function bisect(f, lo, hi, target, decreasing, it = 40) {
+    for (let k = 0; k < it; k++) {
+      const mid = (lo + hi) / 2, v = f(mid);
+      if (v == null) { hi = mid; continue; }
+      if ((v > target) === decreasing) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  function analyze(deal, scenario) {
+    const r = core(deal, scenario);
+    const levered = r.debt.on && r.debt.loan > 0;
+    const pick = x => levered ? x.returns.levIrr : x.returns.unlevIrr;
+    const sd = scenario && scenario !== 'base' ? num(((deal.scenarios || {})[scenario] || {}).exitCap) : 0;
+    const price = r.ctx.price, cap = r.exit.capRate - sd;
+    const hurdle = num(deal.hurdle, levered ? 0.15 : 0.08);
+    const priceSteps = [-0.1, -0.05, 0, 0.05, 0.1], capSteps = [-0.005, -0.0025, 0, 0.0025, 0.005], gSteps = [-0.02, -0.01, 0, 0.01, 0.02];
+    const grid1 = { rows: capSteps.map(c => cap + c + sd), cols: priceSteps.map(p => price * (1 + p)), v: capSteps.map(c => priceSteps.map(p => pick(core(deal, scenario, { exitCap: cap + c, price: price * (1 + p) })))) };
+    const grid2 = { rows: capSteps.map(c => cap + c + sd), cols: gSteps, v: capSteps.map(c => gSteps.map(g => pick(core(deal, scenario, { exitCap: cap + c, growth: g })))) };
+    let maxBid = null;
+    if (price > 0) {
+      const f = p => pick(core(deal, scenario, { price: p }));
+      const lo = price * 0.2, hi = price * 3;
+      const fl = f(lo), fh = f(hi);
+      if (fl != null && fl >= hurdle && (fh == null || fh <= hurdle)) maxBid = bisect(f, lo, hi, hurdle, true, 36);
+    }
+    let beCap = null;
+    {
+      const f = c => { const x = core(deal, scenario, { exitCap: c }); return levered ? x.returns.levEm : x.returns.unlevEm; };
+      if (f(0.01) > 1 && f(0.5) < 1) beCap = bisect(f, 0.01, 0.5, 1, true, 36); else if (f(0.5) >= 1) beCap = Infinity;
+    }
+    r.analysis = { grid1, grid2, maxBid, hurdle, breakevenExitCap: beCap, levered, metric: levered ? 'Levered IRR' : 'Unlevered IRR' };
+    return r;
+  }
+
+  return { run: analyze, core, irr, waterfall, monthIndex, addMonths, gf, annual, DEFAULT_MLA, version: '1.0.0' };
+});
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const readJSON = id => { try { const t = document.getElementById(id).textContent.trim(); if (!t || t.startsWith('/*')) return null; return JSON.parse(t); } catch (e) { return null; } };
+const SAMPLES = readJSON('cre-samples') || [];
+const EMBED = readJSON('cre-deal');
+const AC = { multifamily: 'Multifamily', office: 'Office', retail: 'Retail', industrial: 'Industrial', net_lease: 'Net lease', self_storage: 'Self-storage', hotel: 'Hotel', mixed_use: 'Mixed-use', medical_office: 'Medical office', student: 'Student housing', senior: 'Seniors housing', mhc: 'Manufactured housing', life_science: 'Life science', data_center: 'Data center', other: 'Other' };
+
+// ---------- formatting ----------
+const n0 = v => Math.round(v).toLocaleString('en-US');
+const money = v => v == null || !isFinite(v) ? '–' : (v < 0 ? '(' : '') + '$' + n0(Math.abs(v)) + (v < 0 ? ')' : '');
+const compact = v => { if (v == null || !isFinite(v)) return '–'; const a = Math.abs(v), s = v < 0 ? '-' : ''; return a >= 1e9 ? s + '$' + (a / 1e9).toFixed(2) + 'B' : a >= 1e6 ? s + '$' + (a / 1e6).toFixed(a >= 1e8 ? 0 : 1) + 'M' : a >= 1e3 ? s + '$' + (a / 1e3).toFixed(0) + 'K' : s + '$' + a.toFixed(0); };
+const pct = (v, d = 1) => v == null || !isFinite(v) ? '–' : (v * 100).toFixed(d) + '%';
+const mult = v => v == null || !isFinite(v) ? '–' : v.toFixed(2) + 'x';
+const trimN = v => { const s = (+v).toFixed(4); return s.replace(/\.?0+$/, ''); };
+
+// ---------- state ----------
+let deal = null, scenario = 'base', res = null, hist = [], lastSnap = '';
+const key = d => 'creuw:v1:' + (d && d.id || 'deal');
+function save() { try { localStorage.setItem(key(deal), JSON.stringify(deal)); localStorage.setItem('creuw:v1:last', JSON.stringify(deal)); } catch (e) {} }
+function getP(o, p) { return p.split('.').reduce((a, k) => a == null ? a : a[k], o); }
+function setP(o, p, v) { const ks = p.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) { if (a[ks[i]] == null) a[ks[i]] = /^\d+$/.test(ks[i + 1]) ? [] : {}; a = a[ks[i]]; } a[ks[ks.length - 1]] = v; }
+function snapshot() { const s = JSON.stringify(deal); if (s !== lastSnap) { if (lastSnap) hist.push(lastSnap); if (hist.length > 80) hist.shift(); lastSnap = s; } }
+let snapT = null; const snapSoon = () => { clearTimeout(snapT); snapT = setTimeout(snapshot, 500); };
+function undo() { snapshot(); const prev = hist.pop(); if (!prev) { toast('Nothing to undo'); return; } lastSnap = prev; deal = JSON.parse(prev); renderAll(); save(); toast('Undone'); }
+
+// ---------- inputs ----------
+const PCT = new Set(['pct']);
+function fmtIn(v, t) {
+  if (v == null || v === '') return '';
+  if (t === 'pct') return trimN(v * 100);
+  if (t === 'bps') return trimN(v * 10000);
+  if (t === 'money') return n0(v);
+  if (t === 'list') return Array.isArray(v) ? v.map(x => trimN(x * 100)).join(', ') : trimN(v * 100);
+  return v;
+}
+function parseIn(s, t) {
+  if (t === 'text' || t === 'month') return s;
+  if (t === 'list') { const a = String(s).split(/[,\s]+/).filter(Boolean).map(x => parseFloat(x) / 100).filter(x => isFinite(x)); return a.length === 1 ? a[0] : a; }
+  const x = parseFloat(String(s).replace(/[$,%\s]/g, ''));
+  if (!isFinite(x)) return s.trim() === '' ? null : undefined;
+  if (t === 'pct') return x / 100;
+  if (t === 'bps') return x / 10000;
+  return x;
+}
+const idOf = p => 'in-' + p.replace(/\./g, '-');
+function inp(path, t, extra = '') {
+  const v = getP(deal, path);
+  if (t === 'sel') return '';
+  const it = t === 'month' ? 'month' : 'text';
+  return `<input id="${idOf(path)}" type="${it}" ${t === 'text' || t === 'month' ? '' : 'inputmode="decimal"'} data-p="${esc(path)}" data-t="${t}" value="${esc(fmtIn(v, t))}" ${extra}>`;
+}
+function sel(path, opts, rerender) {
+  const v = getP(deal, path);
+  return `<select id="${idOf(path)}" data-p="${esc(path)}" data-t="sel" ${rerender ? 'data-rr="1"' : ''}>${opts.map(([k, l]) => `<option value="${esc(k)}" ${String(v) === String(k) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+}
+const fld = (path, label, t, unit) => `<div class="f"><label for="${idOf(path)}">${esc(label)}${unit ? ' (' + unit + ')' : ''}</label>${inp(path, t)}</div>`;
+const fsel = (path, label, opts, rr) => `<div class="f"><label for="${idOf(path)}">${esc(label)}</label>${sel(path, opts, rr)}</div>`;
+const chk = (path, label) => `<label class="chk"><input type="checkbox" id="${idOf(path)}" data-p="${esc(path)}" data-t="chk" ${getP(deal, path) !== false ? 'checked' : ''}>${esc(label)}</label>`;
+
+function etable(path, cols, tpl) {
+  const rows = getP(deal, path) || [];
+  const head = cols.map(c => `<th style="min-width:${c.w || 80}px">${esc(c.l)}</th>`).join('') + '<th></th>';
+  const body = rows.map((r, i) => '<tr>' + cols.map(c => {
+    const p = `${path}.${i}.${c.k}`;
+    let t = typeof c.t === 'function' ? c.t(r) : c.t;
+    if (t === 'sel') return `<td>${sel(p, c.o, c.rr)}</td>`;
+    if (t === 'chk') return `<td style="text-align:center"><input type="checkbox" aria-label="${esc(c.l)}" id="${idOf(p)}" data-p="${esc(p)}" data-t="chk" ${r[c.k] ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--brick)"></td>`;
+    return `<td>${inp(p, t, `aria-label="${esc(c.l)}"`)}</td>`;
+  }).join('') + `<td class="x"><button class="del" type="button" data-del="${esc(path + '.' + i)}" aria-label="Remove row">&times;</button></td></tr>`).join('');
+  return `<div class="etbl scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div><button class="add" type="button" data-add="${esc(path)}" data-tpl="${tpl}">+ Add row</button>`;
+}
+
+const TPL = {
+  lease: () => ({ tenant: 'New tenant', sf: 2000, start: '2027-01', end: '2032-12', rent: 25, bump: 0.03, recovery: 'nnn' }),
+  unit: () => ({ type: 'New type', count: 10, sf: 800, rent: 1500, market: 1600 }),
+  other: () => ({ name: 'Other income', perUnit: 25, growth: 0.03 }),
+  dept: () => ({ name: 'Department', pctRooms: 0.05, costPct: 0.5 }),
+  exp: () => ({ name: 'New expense', amount: 10000, basis: 'annual', growth: 0.03, recoverable: false }),
+  pinc: () => ({ name: 'Other income', amount: 12000, basis: 'annual', growth: 0.02 }),
+  item: () => ({ name: 'Capital project', amount: 100000, month: 6 }),
+  tier: () => ({ hurdle: 0.18, promote: 0.4 }),
+  mla: () => ({ name: 'profile', market: 30, growth: 0.03, renew: 0.65, term: 60, down: 6, freeNew: 3, freeRenew: 1, tiNew: 30, tiRenew: 10, lcNew: 0.06, lcRenew: 0.03, bump: 0.03, recovery: 'nnn' })
+};
+const STREAM = {
+  leases: () => ({ type: 'leases', name: 'Leases', vacancy: 0.03, creditLoss: 0.01, mla: { default: TPL.mla() }, leases: [TPL.lease()] }),
+  units: () => ({ type: 'units', name: 'Units', growth: 0.03, turnover: 0.5, vacancy: 0.05, concessions: 0.01, badDebt: 0.01, units: [TPL.unit()], otherIncome: [] }),
+  hotel: () => ({ type: 'hotel', name: 'Hotel', keys: 120, occupancy: [0.7, 0.72], adr: 150, adrGrowth: 0.03, roomsCostPct: 0.25, departments: [TPL.dept()] })
+};
+const BASIS = [['annual', '$ per year'], ['psf', '$ per SF / yr'], ['per_unit', '$ per unit or key / yr'], ['pct_egi', '% of EGI'], ['pct_price', '% of price (reassessed)']];
+const amtT = r => r.basis === 'pct_egi' || r.basis === 'pct_price' ? 'pct' : 'money';
+const REC = [['nnn', 'NNN'], ['stop', 'Base-year stop'], ['gross', 'Gross']];
+
+// MLA profiles live in an object keyed by name; edit them as an array view
+function mlaRows(si) { const m = deal.streams[si].mla || (deal.streams[si].mla = { default: TPL.mla() }); return Object.keys(m).map(k => Object.assign({ name: k }, m[k])); }
+
+function streamHtml(s, i) {
+  const p = 'streams.' + i;
+  const head = `<header><span class="tag">${s.type === 'leases' ? 'Lease by lease' : s.type === 'hotel' ? 'Operating' : 'Unit mix'}</span>${inp(p + '.name', 'text', 'aria-label="Stream name"')}<button class="del" type="button" data-delstream="${i}" aria-label="Remove revenue stream">&times;</button></header>`;
+  if (s.type === 'leases') {
+    const ml = Object.keys(s.mla || { default: 1 }).map(k => [k, k]);
+    const mlaCols = [['name', 'Profile', 'text', 100], ['market', 'Market $/SF', 'num'], ['growth', 'Growth %', 'pct'], ['renew', 'Renew %', 'pct'], ['term', 'Term mo', 'num'], ['down', 'Downtime mo', 'num'], ['freeNew', 'Free new mo', 'num'], ['freeRenew', 'Free renew mo', 'num'], ['tiNew', 'TI new $/SF', 'num'], ['tiRenew', 'TI renew $/SF', 'num'], ['lcNew', 'LC new %', 'pct'], ['lcRenew', 'LC renew %', 'pct'], ['bump', 'Bump %', 'pct'], ['bumpEvery', 'Every yrs', 'num']];
+    const rows = mlaRows(i);
+    const mlaTbl = `<div class="etbl scroll"><table><thead><tr>${mlaCols.map(c => `<th style="min-width:${c[3] || 80}px">${c[1]}</th>`).join('')}<th style="min-width:120px">Recovery</th></tr></thead><tbody>${rows.map(r => '<tr>' + mlaCols.map(c => `<td><input aria-label="${c[1]}" inputmode="${c[2] === 'text' ? 'text' : 'decimal'}" data-mla="${i}" data-mk="${esc(r.name)}" data-f="${c[0]}" data-t="${c[2]}" value="${esc(fmtIn(r[c[0]], c[2]))}"></td>`).join('') + `<td><select aria-label="Recovery" data-mla="${i}" data-mk="${esc(r.name)}" data-f="recovery" data-t="sel">${REC.map(([k, l]) => `<option value="${k}" ${r.recovery === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div><button class="add" type="button" data-addmla="${i}">+ Add leasing profile</button>`;
+    return `<div class="stream">${head}
+      <div class="grid2">${fld(p + '.vacancy', 'General vacancy', 'pct', '%')}${fld(p + '.creditLoss', 'Credit loss', 'pct', '%')}</div>
+      <h3>Rent roll</h3><p class="note">Rent is $/SF per year. Leave the end date blank for vacant space; lease-up is months from the start.</p>
+      ${etable(p + '.leases', [{ k: 'tenant', l: 'Tenant', t: 'text', w: 160 }, { k: 'sf', l: 'SF', t: 'money' }, { k: 'start', l: 'Start', t: 'month', w: 130 }, { k: 'end', l: 'End', t: 'month', w: 130 }, { k: 'rent', l: 'Rent $/SF', t: 'num' }, { k: 'bump', l: 'Bump %', t: 'pct' }, { k: 'bumpEvery', l: 'Every yrs', t: 'num' }, { k: 'recovery', l: 'Recovery', t: 'sel', o: REC, w: 120 }, { k: 'stop', l: 'Stop $/SF', t: 'num' }, { k: 'free', l: 'Free mo left', t: 'num' }, { k: 'mla', l: 'Profile', t: 'sel', o: [['', 'default'], ...ml.filter(x => x[0] !== 'default')], w: 110 }, { k: 'leaseUp', l: 'Lease-up mo', t: 'num' }], 'lease')}
+      <h3>Market leasing assumptions</h3><p class="note">What happens when a lease rolls. Renewal probability blends the renew and new-tenant terms, as ARGUS does.</p>
+      ${mlaTbl}</div>`;
+  }
+  if (s.type === 'units') return `<div class="stream">${head}
+    <div class="grid2">${fld(p + '.growth', 'Rent growth by year', 'list', '%')}${fld(p + '.turnover', 'Annual turnover', 'pct', '%')}${fld(p + '.vacancy', 'Stabilized vacancy', 'pct', '%')}${fld(p + '.concessions', 'Concessions', 'pct', '%')}${fld(p + '.badDebt', 'Bad debt', 'pct', '%')}${fld(p + '.leaseUp.startOcc', 'Lease-up start occupancy', 'pct', '%')}${fld(p + '.leaseUp.months', 'Lease-up months', 'num')}${fld(p + '.renoStart', 'Renovations start', 'num', 'month')}${fld(p + '.renoPace', 'Renovations per month', 'num')}${fld(p + '.renoDown', 'Months offline per unit', 'num')}</div>
+    <h3>Unit mix</h3><p class="note">Rents are monthly. In-place rent moves to market as units turn over.</p>
+    ${etable(p + '.units', [{ k: 'type', l: 'Type', t: 'text', w: 120 }, { k: 'count', l: 'Units', t: 'money' }, { k: 'sf', l: 'SF', t: 'money' }, { k: 'rent', l: 'In-place $/mo', t: 'money', w: 100 }, { k: 'market', l: 'Market $/mo', t: 'money', w: 100 }, { k: 'renoCount', l: 'Renovate', t: 'money' }, { k: 'renoCost', l: 'Cost / unit', t: 'money', w: 100 }, { k: 'renoPremium', l: 'Premium $/mo', t: 'money', w: 100 }], 'unit')}
+    <h3>Other income</h3>${etable(p + '.otherIncome', [{ k: 'name', l: 'Item', t: 'text', w: 150 }, { k: 'perUnit', l: '$ / occupied unit / mo', t: 'num', w: 120 }, { k: 'growth', l: 'Growth %', t: 'pct' }], 'other')}</div>`;
+  return `<div class="stream">${head}
+    <div class="grid2">${fld(p + '.keys', 'Keys', 'money')}${fld(p + '.occupancy', 'Occupancy by year', 'list', '%')}${fld(p + '.adr', 'ADR', 'num', '$')}${fld(p + '.adrGrowth', 'ADR growth', 'pct', '%')}${fld(p + '.roomsCostPct', 'Rooms expense', 'pct', '% of rooms')}</div>
+    <h3>Other departments</h3>${etable(p + '.departments', [{ k: 'name', l: 'Department', t: 'text', w: 150 }, { k: 'pctRooms', l: 'Revenue % of rooms', t: 'pct', w: 110 }, { k: 'costPct', l: 'Expense % of dept', t: 'pct', w: 110 }], 'dept')}</div>`;
+}
+
+function renderInputs() {
+  const open = new Set([...document.querySelectorAll('#inputs details[open]')].map(d => d.dataset.k));
+  const isOpen = k => open.size ? open.has(k) : ['deal', 'rev'].includes(k);
+  const sec = (k, title, html) => `<details data-k="${k}" ${isOpen(k) ? 'open' : ''}><summary>${title}</summary><div class="sec">${html}</div></details>`;
+  const acOpts = Object.entries(AC);
+  const scRows = [['rentGrowth', 'Rent growth', 'pct', '% pts'], ['vacancy', 'Vacancy', 'pct', '% pts'], ['exitCap', 'Exit cap rate', 'bps', 'bps'], ['rate', 'Interest rate', 'bps', 'bps'], ['expenseGrowth', 'Expense growth', 'pct', '% pts']];
+  $('#inputs').innerHTML = [
+    sec('deal', 'Deal and purchase', `<div class="grid2">${fsel('assetClass', 'Asset class', acOpts)}${fld('analysis.start', 'Analysis start', 'month')}${fld('acquisition.price', 'Purchase price', 'money', '$')}${fld('analysis.holdYears', 'Hold', 'num', 'years')}${fld('acquisition.closingPct', 'Closing costs', 'pct', '% of price')}${fld('hurdle', 'Target IRR for max bid', 'pct', '%')}${fld('property.sf', 'Property area', 'money', 'SF')}${fld('property.units', 'Units', 'money')}${fld('property.keys', 'Keys', 'money')}${fld('property.yearBuilt', 'Year built', 'num')}</div>`),
+    sec('rev', 'Revenue', (deal.streams || []).map(streamHtml).join('') + `<p class="note">Add a stream for each kind of income. A mixed-use building can hold leases and units together.</p><div class="row" style="justify-content:flex-start"><button class="add" type="button" data-addstream="leases">+ Leases</button><button class="add" type="button" data-addstream="units">+ Unit mix</button><button class="add" type="button" data-addstream="hotel">+ Hotel</button></div><h3>Property-level other income</h3>${etable('property.otherIncome', [{ k: 'name', l: 'Item', t: 'text', w: 150 }, { k: 'amount', l: 'Amount', t: 'money', w: 110 }, { k: 'basis', l: 'Basis', t: 'sel', o: BASIS.filter(b => !b[0].startsWith('pct')), w: 150 }, { k: 'growth', l: 'Growth %', t: 'pct' }], 'pinc')}`),
+    sec('exp', 'Operating expenses', `<p class="note">Tick Recovers for expenses tenants reimburse under NNN or stop leases. % of price models property tax reassessed on sale.</p>${etable('expenses', [{ k: 'name', l: 'Expense', t: 'text', w: 170 }, { k: 'amount', l: 'Amount', t: amtT, w: 110 }, { k: 'basis', l: 'Basis', t: 'sel', o: BASIS, rr: true, w: 170 }, { k: 'growth', l: 'Growth %', t: 'pct' }, { k: 'recoverable', l: 'Recovers', t: 'chk', w: 70 }], 'exp')}`),
+    sec('cap', 'Capital and reserves', `<div class="grid2">${fsel('capital.reserves.basis', 'Reserve basis', BASIS.filter(b => b[0] !== 'pct_price'), true)}${fld('capital.reserves.amount', 'Reserve amount', amtT((deal.capital || {}).reserves || {}))}</div><p class="note">Reserves sit below NOI. Capital projects fall in the month shown (0 is the first month).</p>${etable('capital.items', [{ k: 'name', l: 'Project', t: 'text', w: 170 }, { k: 'amount', l: 'Amount', t: 'money', w: 120 }, { k: 'month', l: 'Month', t: 'num' }], 'item')}`),
+    sec('debt', 'Debt', `${chk('debt.on', 'Use a senior loan')}<div class="grid2">${fsel('debt.sizing', 'Sizing', [['auto', 'Lowest of the tests'], ['manual', 'Fixed amount']], true)}${(deal.debt || {}).sizing === 'manual' ? fld('debt.amount', 'Loan amount', 'money', '$') : '<div></div>'}${fld('debt.ltv', 'Max LTV', 'pct', '%')}${fld('debt.ltc', 'Max LTC', 'pct', '%')}${fld('debt.dscr', 'Min DSCR', 'num', 'x')}${fld('debt.debtYield', 'Min debt yield', 'pct', '%')}${fld('debt.rate', 'Interest rate', 'pct', '%')}${fld('debt.amortYears', 'Amortization', 'num', 'years, 0 = IO')}${fld('debt.ioMonths', 'Interest-only', 'num', 'months')}${fld('debt.feePct', 'Origination fee', 'pct', '%')}</div><p class="note">Sizing uses year-one NOI after reserves.</p>`),
+    sec('exit', 'Exit', `<div class="grid2">${fld('exit.capRate', 'Exit cap rate', 'pct', '%')}${fld('exit.sellingPct', 'Selling costs', 'pct', '%')}</div><p class="note">Sale price is next year's NOI divided by the exit cap rate.</p>`),
+    sec('wf', 'JV waterfall', `<div class="grid2">${fld('waterfall.lpShare', 'LP share of equity', 'pct', '%')}</div><p class="note">Each tier pays until the LP reaches its IRR hurdle. Promote is the GP's extra share inside the tier. Leave the last hurdle blank for everything above.</p>${etable('waterfall.tiers', [{ k: 'hurdle', l: 'LP IRR hurdle %', t: 'pct', w: 120 }, { k: 'promote', l: 'GP promote %', t: 'pct', w: 120 }], 'tier')}`),
+    sec('sc', 'Scenarios', `<p class="note">How the downside and upside cases move each driver from base.</p><div class="etbl scroll"><table><thead><tr><th>Driver</th><th>Downside</th><th>Upside</th><th>Unit</th></tr></thead><tbody>${scRows.map(([k, l, t, u]) => `<tr><td style="padding:6px;font-size:14px">${l}</td><td>${inp('scenarios.downside.' + k, t, `aria-label="Downside ${l}"`)}</td><td>${inp('scenarios.upside.' + k, t, `aria-label="Upside ${l}"`)}</td><td style="padding:6px;color:var(--mute);font-size:13px">${u}</td></tr>`).join('')}</tbody></table></div>`)
+  ].join('');
+}
+
+// ---------- outputs ----------
+function sizeInfo() {
+  const P = deal.property || {}, ac = deal.assetClass;
+  if (ac === 'hotel' && +P.keys) return { n: +P.keys, l: 'key' };
+  if (['multifamily', 'student', 'senior', 'mhc'].includes(ac) && +P.units) return { n: +P.units, l: 'unit' };
+  if (+P.sf) return { n: +P.sf, l: 'SF' };
+  if (+P.units) return { n: +P.units, l: 'unit' };
+  return { n: 0, l: '' };
+}
+
+function drawCF() {
+  const svg = $('#cf'); if (!res) return;
+  const W = svg.clientWidth || 500, Hh = svg.clientHeight || 260;
+  const lev = res.debt.on && res.debt.loan > 0;
+  const f = lev ? res.flows.lev : res.flows.unlev, Y = res.years;
+  const sale = lev ? res.exit.toEquity : res.exit.netSale;
+  const yr = [f[0]]; for (let y = 1; y <= Y; y++) { let s = 0; for (let t = (y - 1) * 12 + 1; t <= y * 12; t++) s += f[t]; yr.push(s); }
+  const op = yr.map((v, y) => y === Y ? v - sale : v);
+  const vals = yr.map((v, y) => [Math.min(0, op[y]), Math.max(0, op[y]) + (y === Y ? Math.max(0, sale) : 0)]);
+  const lo = Math.min(...vals.map(v => v[0]), 0), hi = Math.max(...vals.map(v => v[1]), 1);
+  const pad = { l: 8, r: 8, t: 26, b: 26 }, ih = Hh - pad.t - pad.b, iw = W - pad.l - pad.r;
+  const y0 = v => pad.t + (hi - v) / (hi - lo) * ih;
+  const bw = iw / (Y + 1), gap = Math.min(18, bw * 0.28);
+  const css = getComputedStyle(document.body);
+  let g = `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y0(0)}" y2="${y0(0)}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  yr.forEach((v, y) => {
+    const x = pad.l + y * bw + gap / 2, w = bw - gap;
+    const o = op[y];
+    if (o < 0) g += `<rect x="${x}" y="${y0(0)}" width="${w}" height="${y0(o) - y0(0)}" fill="var(--brick)"/>`;
+    else g += `<rect x="${x}" y="${y0(o)}" width="${w}" height="${y0(0) - y0(o)}" fill="var(--ink)"/>`;
+    if (y === Y && sale > 0) g += `<rect x="${x}" y="${y0(Math.max(0, o) + sale)}" width="${w}" height="${y0(Math.max(0, o)) - y0(Math.max(0, o) + sale)}" fill="var(--dark-soft)" stroke="var(--ink)" stroke-width="1"/>`;
+    const top = y === Y ? Math.max(0, o) + Math.max(0, sale) : o;
+    const ly = top >= 0 ? y0(top) - 7 : y0(top) + 15;
+    if (bw > 34) g += `<text x="${x + w / 2}" y="${ly}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${compact(y === Y ? yr[y] : v).replace('$', '')}</text>`;
+    g += `<text x="${x + w / 2}" y="${Hh - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${y === 0 ? 'Close' : (bw > 40 ? 'Yr ' : '') + y}</text>`;
+  });
+  svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+  svg.innerHTML = g;
+  $('#cfNote').textContent = (lev ? 'levered' : 'unlevered') + '; sale shaded in the last year';
+}
+const cfObs = new ResizeObserver(drawCF);
+
+function renderOut() {
+  const r = res, A = r.analysis, lev = A.levered;
+  const irr = lev ? r.returns.levIrr : r.returns.unlevIrr;
+  const hurdle = A.hurdle;
+  $('#hIrr').textContent = pct(irr);
+  $('#hIrr').style.color = irr != null && irr < hurdle ? 'var(--brick)' : '';
+  $('#hIrrL').textContent = (lev ? 'Levered IRR' : 'Unlevered IRR') + ', ' + (scenario === 'base' ? 'base case' : scenario + ' case') + ', ' + r.years + '-year hold';
+  const price = r.ctx.price, mb = A.maxBid;
+  const gapBps = irr == null ? null : Math.round((irr - hurdle) * 10000);
+  let call = irr == null ? 'Returns do not solve with these inputs.' : gapBps >= 0 ? `Clears the ${pct(hurdle, 1)} target by ${gapBps} bps.` : `Misses the ${pct(hurdle, 1)} target by <b>${-gapBps} bps</b>.`;
+  if (mb) call += ` Maximum price at the target is ${compact(mb)}, ${mb >= price ? pct(mb / price - 1) + ' above' : '<b>' + pct(1 - mb / price) + ' below</b>'} the ${compact(price)} ask.`;
+  $('#hCall').innerHTML = call;
+  const si = sizeInfo();
+  const k = [
+    [mult(lev ? r.returns.levEm : r.returns.unlevEm), 'Equity multiple'],
+    [compact(lev ? r.returns.levProfit : r.returns.unlevProfit), 'Profit'],
+    [pct(r.returns.goingInCap, 2), 'Going-in cap rate'],
+    [pct(r.exit.capRate, 2), 'Exit cap rate'],
+    [lev ? pct(r.returns.unlevIrr) : pct(r.returns.yieldOnCost, 2), lev ? 'Unlevered IRR' : 'Return on cost'],
+    [lev ? (r.debt.dscr1 ? r.debt.dscr1.toFixed(2) + 'x' : '–') : pct(r.returns.coc1), lev ? 'Year 1 DSCR' : 'Year 1 cash yield'],
+    [compact(r.returns.peakEquity), 'Peak equity'],
+    [si.n ? (si.l === 'SF' ? '$' + (price / si.n).toFixed(0) : compact(price / si.n)) : '–', si.n ? 'Price per ' + si.l : 'Price per unit']
+  ];
+  $('#hKpis').innerHTML = k.map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  drawCF();
+
+  // pro forma
+  const Y = r.years, yrs = [...Array(Y + 1).keys()];
+  const an = m => yrs.map(y => m.slice(y * 12, y * 12 + 12).reduce((a, b) => a + b, 0));
+  const cell = (v, fwd) => `<td class="${v < -0.5 ? 'neg' : ''} ${fwd ? 'fwd' : ''}">${Math.abs(v) < 0.5 ? '–' : money(v)}</td>`;
+  const perCell = v => si.n ? `<td>${si.l === 'SF' ? (v / si.n).toFixed(2) : n0(v / si.n)}</td>` : '';
+  const row = (label, m, cls = '', fwdShow = true) => { const a = an(m); return `<tr class="${cls}"><td>${esc(label)}</td>${perCell(a[0])}${a.map((v, y) => y === Y ? (fwdShow ? cell(v, true) : '<td class="fwd"></td>') : cell(v)).join('')}</tr>`; };
+  const hd = l => `<tr class="hd"><td colspan="${Y + 2 + (si.n ? 1 : 0)}">${l}</td></tr>`;
+  const exp = r.expLines.filter(l => l.m.some(x => Math.abs(x) > 0.5));
+  const dsM = [...r.m.ds, ...Array(12).fill(0)];
+  const cfadM = r.m.cfbd.map((v, i) => i < r.H ? v - r.m.ds[i] : 0);
+  let h = `<thead><tr><th>Year</th>${si.n ? `<th>Yr 1 per ${si.l}</th>` : ''}${yrs.map(y => `<th class="${y === Y ? 'fwd' : ''}">${y === Y ? 'Yr ' + (y + 1) + ' (exit NOI)' : 'Yr ' + (y + 1)}</th>`).join('')}</tr></thead><tbody>`;
+  h += hd('Revenue');
+  for (const s of r.streams) for (const l of s.lines) h += row(l.label, l.m);
+  for (const o of r.propOther) h += row(o.label, o.m);
+  h += row('Effective gross income', r.m.egi, 'tot');
+  h += hd('Operating expenses');
+  for (const l of exp) h += row(l.label + (l.recoverable ? ' *' : ''), l.m);
+  h += row('Total operating expenses', r.m.opex, 'tot');
+  h += row('Net operating income', r.m.noi, 'key');
+  h += hd('Capital');
+  for (const l of r.capLines) h += row(l.label, l.m.map(x => -x), '', false);
+  h += row('Cash flow before debt', r.m.cfbd.map((v, i) => i < r.H ? v : 0), 'tot', false);
+  if (lev) { h += row('Debt service', dsM.map(x => -x), '', false); h += row('Cash flow after debt', [...cfadM], 'tot', false); }
+  const saleRow = yrs.map((y, i) => i === Y - 1 ? (lev ? r.exit.toEquity : r.exit.netSale) : 0);
+  h += `<tr><td>${lev ? 'Net sale proceeds after loan payoff' : 'Net sale proceeds'}</td>${si.n ? '<td></td>' : ''}${saleRow.map((v, y) => y === Y ? '<td class="fwd"></td>' : cell(v)).join('')}</tr>`;
+  $('#pf').innerHTML = h + '</tbody>';
+  $('#pfNote').textContent = 'Annual totals of the monthly model. * recoverable from tenants. Negative figures in red. The shaded column is the year after sale, used to price the exit.';
+
+  // debt
+  const D = r.debt;
+  $('#debtH').textContent = lev ? 'Debt sizing: ' + compact(D.loan) : 'Debt sizing';
+  $('#debtNote').textContent = !lev ? 'No loan in this case. Returns shown unlevered.' : (deal.debt.sizing === 'manual' ? 'Fixed loan amount, compared with the tests.' : `The lowest test sets the loan. ${D.binding || ''} binds.`);
+  const mx = Math.max(...D.tests.map(t => t.amount), D.loan, 1);
+  $('#debtBars').innerHTML = D.tests.map(t => `<div class="bar ${t.name === D.binding ? 'hot' : ''}"><span>${t.name} ${t.name === 'DSCR' ? t.limit.toFixed(2) + 'x' : pct(t.limit, t.name === 'Debt yield' ? 1 : 0)}</span><div class="t"><i style="left:0;width:${t.amount / mx * 100}%"></i></div><b>${compact(t.amount)}</b></div>`).join('') || '<p class="note">Add an LTV, DSCR or debt yield test.</p>';
+  $('#debtStats').innerHTML = lev ? [[pct(D.ltv), 'Loan to value'], [pct(D.rate, 2), 'Rate'], [pct(D.constant, 2), 'Loan constant'], [D.minDscr ? D.minDscr.toFixed(2) + 'x' : '–', 'Lowest DSCR'], [pct(D.debtYield1, 1), 'Year 1 debt yield'], [compact(D.balanceAtExit), 'Balance at exit'], [D.constant < r.returns.goingInCap ? 'Positive' : 'Negative', 'Leverage']].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('') : '';
+
+  // attribution
+  const at = r.attribution, am = Math.max(...at.map(a => Math.abs(a.v)), 1);
+  $('#attr').innerHTML = at.map(a => `<div class="bar ${a.v < 0 ? 'hot' : ''}"><span>${a.label}</span><div class="t"><i style="left:${a.v < 0 ? 50 - Math.abs(a.v) / am * 50 : 50}%;width:${Math.abs(a.v) / am * 50}%"></i></div><b>${compact(a.v)}</b></div>`).join('') + `<div class="bar"><span><b>Levered profit</b></span><div></div><b>${compact(r.returns.levProfit)}</b></div>`;
+  const capMove = at[1].v, prof = lev ? r.returns.levProfit : r.returns.unlevProfit;
+  $('#attrFlag').innerHTML = capMove > 0 && prof > 0 && capMove > 0.5 * prof ? `<div class="flag">Cap rate compression supplies ${pct(capMove / prof, 0)} of the profit. The deal depends on the market more than on the plan.</div>` : '';
+
+  // sensitivity
+  const heat = (g, colL, colF, rowF) => {
+    const vals = g.v.flat().filter(v => v != null), span = Math.max(0.02, ...vals.map(v => Math.abs(v - hurdle)));
+    const bg = v => { if (v == null) return 'var(--soft)'; const t = Math.min(1, Math.abs(v - hurdle) / span); return v < hurdle ? `color-mix(in srgb,var(--brick) ${Math.round(18 + 62 * t)}%,var(--panel))` : `color-mix(in srgb,var(--ink) ${Math.round(8 + 50 * t)}%,var(--panel))`; };
+    const fg = v => v != null && Math.abs(v - hurdle) / span > 0.55 ? (v < hurdle ? '#fff' : 'var(--panel)') : 'var(--ink)';
+    return `<thead><tr><th class="r">${colL}</th>${g.cols.map(c => `<th>${colF(c)}</th>`).join('')}</tr></thead><tbody>${g.rows.map((rw, i) => `<tr><th class="r">${rowF(rw)}</th>${g.v[i].map((v, j) => `<td class="${i === 2 && j === 2 ? 'base' : ''}" style="background:${bg(v)};color:${fg(v)}">${pct(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  };
+  $('#sensH').textContent = 'Sensitivity: ' + A.metric;
+  $('#sensNote').textContent = `Rows are exit cap rates. Red cells miss the ${pct(hurdle, 1)} target; dark cells clear it. The outlined cell is the current case.`;
+  $('#g1').innerHTML = `<caption class="note" style="caption-side:top;text-align:left;padding-bottom:6px">Exit cap rate by purchase price</caption>` + heat(A.grid1, 'Cap \\ price', c => compact(c), v => pct(v, 2));
+  $('#g2').innerHTML = `<caption class="note" style="caption-side:top;text-align:left;padding-bottom:6px">Exit cap rate by change in rent growth</caption>` + heat(A.grid2, 'Cap \\ growth', c => (c > 0 ? '+' : '') + (c * 100).toFixed(0) + ' pts', v => pct(v, 2));
+
+  // waterfall
+  const w = r.waterfall;
+  $('#wfNote').textContent = `LP ${pct(w.lpShare, 0)} / GP ${pct(1 - w.lpShare, 0)} of equity, IRR hurdles compounded monthly.`;
+  $('#wfStats').innerHTML = [[pct(w.lp.irr), 'LP net IRR'], [mult(w.lp.em), 'LP multiple'], [pct(w.gp.irr), 'GP IRR'], [mult(w.gp.em), 'GP multiple'], [compact(w.gp.distributed - w.gp.invested - (w.lp.distributed - w.lp.invested) * (1 - w.lpShare) / Math.max(1e-9, w.lpShare)), 'Promote earned']].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  const tmax = Math.max(...w.tiers.map(t => t.lp + t.gp), 1);
+  $('#wfBars').innerHTML = w.tiers.map((t, i) => `<div class="bar"><span>${t.hurdle == null ? 'Above ' + pct(w.tiers[i - 1] ? w.tiers[i - 1].hurdle : 0, 0) : (i ? pct(w.tiers[i - 1].hurdle, 0) + '–' : 'To ') + pct(t.hurdle, 0)}${t.promote ? ', ' + pct(t.promote, 0) + ' promote' : ''}</span><div class="t"><i style="left:0;width:${t.lp / tmax * 100}%"></i><i style="left:${t.lp / tmax * 100}%;width:${t.gp / tmax * 100}%;background:var(--brick)"></i></div><b>${compact(t.lp + t.gp)}</b></div>`).join('') + '<p class="note">Black is LP, red is GP, by tier.</p>';
+
+  // sources and uses
+  const su = r.su;
+  $('#su').innerHTML = `<thead><tr><th>Uses</th><th>Amount</th><th>Sources</th><th>Amount</th></tr></thead><tbody>${[0, 1, 2].map(i => `<tr><td>${su.uses[i] ? su.uses[i].label : ''}</td><td>${su.uses[i] ? money(su.uses[i].v) : ''}</td><td>${su.sources[i] ? su.sources[i].label : ''}</td><td>${su.sources[i] ? money(su.sources[i].v) : ''}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${money(su.totalUses)}</b></td><td><b>Total</b></td><td><b>${money(su.sources.reduce((a, b) => a + b.v, 0))}</b></td></tr></tbody>`;
+  $('#beStats').innerHTML = [[r.breakevenOcc != null ? pct(r.breakevenOcc) : '–', 'Breakeven occupancy, year 1'], [A.breakevenExitCap === Infinity ? 'Above 50%' : A.breakevenExitCap ? pct(A.breakevenExitCap, 2) : '–', 'Exit cap that returns equity'], [mb ? compact(mb) : '–', 'Max price at ' + pct(hurdle, 0)], [pct(r.returns.yieldOnCost, 2), 'Return on all-in cost']].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  // revenue detail
+  let rb = '';
+  for (const s of r.streams) {
+    if (s.type === 'leases') {
+      const st = s.stats;
+      rb += `<h3 style="margin:10px 0">${esc(s.name)}</h3><div class="stats">${[[pct(st.occupancy0), 'Occupied today'], [st.walt.toFixed(1) + ' yrs', 'WALT by rent'], ['$' + st.inPlaceRentPsf.toFixed(2), 'In-place rent / SF'], [n0(st.leasedSf), 'Rent roll SF']].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>`;
+      const ex = st.expiries, emx = Math.max(...ex, 0.01);
+      rb += `<p class="note" style="margin:14px 0 8px">Share of area expiring each year of the hold</p><div class="bars">${ex.map((x, y) => `<div class="bar ${x >= 0.2 ? 'hot' : ''}"><span>Year ${y + 1}</span><div class="t"><i style="left:0;width:${x / emx * 100}%"></i></div><b>${pct(x, 0)}</b></div>`).join('')}</div>`;
+      rb += `<div class="scroll" style="margin-top:14px"><table class="lt stack"><thead><tr><th>Tenant</th><th>SF</th><th>Rent / SF</th><th>Market / SF</th><th>Mark to market</th><th>Years left</th><th>Recovery</th></tr></thead><tbody>${s.detail.map(d => `<tr><td>${esc(d.tenant)}</td><td>${n0(d.sf)}</td><td>${d.vacant ? '–' : '$' + d.rent.toFixed(2)}</td><td>$${d.market.toFixed(2)}</td><td style="${d.mtm > 0.1 ? 'color:var(--brick);font-weight:700' : ''}">${d.mtm == null ? '–' : pct(d.mtm, 0)}</td><td>${d.vacant ? 'Vacant' : (d.monthsLeft / 12).toFixed(1)}</td><td>${esc(d.vacant ? '' : d.recovery.toUpperCase())}</td></tr>`).join('')}</tbody></table></div>`;
+    } else if (s.type === 'units') {
+      const st = s.stats;
+      rb += `<h3 style="margin:10px 0">${esc(s.name)}</h3><div class="stats">${[[n0(st.units), 'Units'], ['$' + n0(st.avgRent), 'Average in-place rent'], ['$' + n0(st.avgMarket), 'Average market rent'], [pct(st.lossToLease), 'Loss to lease today'], [n0(st.renovations), 'Units to renovate']].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>`;
+      rb += `<div class="scroll" style="margin-top:14px"><table class="lt stack"><thead><tr><th>Type</th><th>Units</th><th>SF</th><th>In-place</th><th>Market</th><th>Gap</th><th>Renovate</th></tr></thead><tbody>${s.detail.map(d => `<tr><td>${esc(d.type)}</td><td>${n0(d.count)}</td><td>${n0(d.sf)}</td><td>$${n0(d.rent)}</td><td>$${n0(d.market)}</td><td>${d.market ? pct(d.market / d.rent - 1, 1) : '–'}</td><td>${n0(d.reno)}</td></tr>`).join('')}</tbody></table></div>`;
+    } else {
+      const st = s.stats;
+      rb += `<h3 style="margin:10px 0">${esc(s.name)}</h3><div class="stats">${[[n0(st.keys), 'Keys'], [pct(st.occupancy0), 'Year 1 occupancy'], ['$' + st.adr1.toFixed(2), 'Year 1 ADR'], ['$' + st.revpar1.toFixed(2), 'Year 1 RevPAR'], [pct(r.y.noi[0] / r.y.egi[0]), 'NOI margin, year 1']].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>`;
+    }
+  }
+  $('#revBody').innerHTML = rb || '<p class="note">Add a revenue stream to see its detail.</p>';
+  $('#revNote').textContent = 'Income as it is earned: by lease, by unit type, or by hotel driver.';
+
+  // checks
+  const bad = r.checks.filter(c => !c.ok);
+  $('#master').innerHTML = `<b class="${bad.length ? 'err' : ''}">${bad.length ? 'ERROR' : 'OK'}</b> ${bad.length ? bad.length + ' check' + (bad.length > 1 ? 's' : '') + ' need attention' : 'All checks pass'}`;
+  const nt = Array.isArray(deal.notes) ? deal.notes : [];
+  $('#notes').innerHTML = nt.length ? `<thead><tr><th>Input</th><th>Source</th></tr></thead><tbody>${nt.map(x => `<tr><td>${esc(x.item)}</td><td style="text-align:left;white-space:normal;${/assum/i.test(x.source) ? 'color:var(--brick);font-weight:600' : ''}">${esc(x.source)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="note">No sources recorded. Add a notes list to the deal file.</td></tr></tbody>';
+  $('#checks').innerHTML = r.checks.map(c => `<div class="ck"><span>${esc(c.name)}${c.detail ? ' <span class="note">' + esc(c.detail) + '</span>' : ''}</span><b class="${c.ok ? '' : 'err'}">${c.ok ? 'OK' : 'ERROR'}</b></div>`).join('');
+}
+
+function recalc() {
+  try { res = CRE.run(deal, scenario); renderOut(); }
+  catch (e) { $('#hCall').textContent = 'The model could not run with these inputs: ' + e.message; console.error(e); }
+}
+let rT = null; const recalcSoon = () => { clearTimeout(rT); rT = setTimeout(() => { recalc(); save(); snapSoon(); }, 140); };
+
+function renderPresets() {
+  $('#presets').innerHTML = SAMPLES.map(s => `<button class="chip" type="button" data-sample="${esc(s.id)}" aria-pressed="${deal && deal.id === s.id}">${esc(AC[s.assetClass] || s.assetClass)}</button>`).join('');
+}
+function renderAll() {
+  $('#dealName').value = deal.name || 'Untitled deal';
+  renderInputs(); renderPresets(); recalc();
+  const isSample = SAMPLES.some(s => s.id === deal.id);
+  $('#sampleNote').textContent = isSample ? 'Sample deal with invented numbers. Edit any input, or open Deal file to paste your own.' : 'Your deal. Edits are kept in this browser; open Deal file to copy or share it.';
+}
+function load(d, snap = true) { if (snap) snapshot(); deal = JSON.parse(JSON.stringify(d)); deal.debt = deal.debt || {}; deal.capital = deal.capital || {}; deal.capital.reserves = deal.capital.reserves || { basis: 'annual', amount: 0 }; deal.scenarios = deal.scenarios || { downside: {}, upside: {} }; deal.waterfall = deal.waterfall || { lpShare: 0.9, tiers: [] }; deal.property = deal.property || {}; renderAll(); save(); if (!snap) lastSnap = JSON.stringify(deal); }
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1600); }
+
+// ---------- events ----------
+$('#inputs').addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.mla != null) { mlaEdit(el); return; }
+  const p = el.dataset.p; if (!p) return;
+  const t = el.dataset.t;
+  if (t === 'chk') setP(deal, p, el.checked);
+  else if (t === 'sel') setP(deal, p, el.value === '' ? undefined : el.value);
+  else { const v = parseIn(el.value, t === 'amt' ? 'num' : t); if (v === undefined) return; setP(deal, p, v); }
+  if (p === 'name') { }
+  recalcSoon();
+});
+$('#inputs').addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.mla != null) { mlaEdit(el, true); return; }
+  if (el.dataset.rr) { renderInputs(); }
+  if (el.dataset.t === 'money' && el.dataset.p) { const v = getP(deal, el.dataset.p); if (typeof v === 'number') el.value = fmtIn(v, 'money'); }
+});
+function mlaEdit(el, commit) {
+  const si = +el.dataset.mla, k = el.dataset.mk, f = el.dataset.f, t = el.dataset.t;
+  const m = deal.streams[si].mla;
+  if (f === 'name') {
+    if (!commit) return;
+    const nk = el.value.trim().replace(/\s+/g, '-') || k;
+    if (nk !== k && !m[nk]) { m[nk] = m[k]; delete m[k]; for (const l of deal.streams[si].leases || []) if (l.mla === k) l.mla = nk; renderInputs(); recalcSoon(); }
+    return;
+  }
+  const v = t === 'sel' ? el.value : parseIn(el.value, t);
+  if (v === undefined) return;
+  m[k] = m[k] || {}; m[k][f] = v; recalcSoon();
+}
+$('#inputs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  snapshot();
+  if (b.dataset.add) { const arr = getP(deal, b.dataset.add) || []; arr.push(TPL[b.dataset.tpl]()); setP(deal, b.dataset.add, arr); }
+  else if (b.dataset.del) { const ps = b.dataset.del.split('.'); const i = +ps.pop(); getP(deal, ps.join('.')).splice(i, 1); }
+  else if (b.dataset.addstream) { deal.streams = deal.streams || []; deal.streams.push(STREAM[b.dataset.addstream]()); }
+  else if (b.dataset.delstream != null) { deal.streams.splice(+b.dataset.delstream, 1); }
+  else if (b.dataset.addmla != null) { const m = deal.streams[+b.dataset.addmla].mla; let n = 'profile', i = 2; while (m[n]) n = 'profile-' + i++; const t = TPL.mla(); delete t.name; m[n] = t; }
+  else return;
+  renderInputs(); recalcSoon();
+});
+$('#dealName').addEventListener('input', e => { deal.name = e.target.value; save(); snapSoon(); });
+$('#presets').addEventListener('click', e => { const b = e.target.closest('[data-sample]'); if (!b) return; const s = SAMPLES.find(x => x.id === b.dataset.sample); if (s) { load(s); toast('Loaded the ' + (AC[s.assetClass] || '') + ' sample'); } });
+$('#scen').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; scenario = b.dataset.s; for (const x of document.querySelectorAll('#scen button')) x.setAttribute('aria-pressed', x === b); recalc(); });
+$('#undoBtn').addEventListener('click', undo);
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
+$('#jsonBtn').addEventListener('click', () => { $('#dlgText').value = JSON.stringify(deal, null, 1); $('#dlgErr').textContent = ''; $('#dlg').showModal(); });
+$('#dlgClose').addEventListener('click', () => $('#dlg').close());
+$('#dlgCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#dlgText').value); toast('Deal copied'); } catch (e) { $('#dlgText').select(); toast('Select all and copy'); } });
+$('#dlgApply').addEventListener('click', () => {
+  try { const d = JSON.parse($('#dlgText').value); if (!d || typeof d !== 'object' || !Array.isArray(d.streams)) throw new Error('A deal needs a streams list.'); if (!d.id) d.id = 'deal-' + Date.now().toString(36); load(d); $('#dlg').close(); toast('Deal applied'); }
+  catch (e) { $('#dlgErr').textContent = 'That is not a valid deal: ' + e.message; }
+});
+$('#xlBtn').addEventListener('click', async () => {
+  if (!res) return;
+  const Y = res.years, an = m => [...Array(Y + 1).keys()].map(y => Math.round(m.slice(y * 12, y * 12 + 12).reduce((a, b) => a + b, 0)));
+  const L = [[deal.name], ['Scenario', scenario], [], ['Line', ...[...Array(Y + 1).keys()].map(y => 'Year ' + (y + 1))]];
+  for (const s of res.streams) for (const l of s.lines) L.push([l.label, ...an(l.m)]);
+  for (const o of res.propOther) L.push([o.label, ...an(o.m)]);
+  L.push(['Effective gross income', ...an(res.m.egi)]);
+  for (const l of res.expLines) L.push([l.label, ...an(l.m).map(x => -x)]);
+  L.push(['Net operating income', ...an(res.m.noi)]);
+  for (const l of res.capLines) L.push([l.label, ...an(l.m).map(x => -x)]);
+  L.push(['Debt service', ...an([...res.m.ds, ...Array(12).fill(0)]).map(x => -x)]);
+  L.push([], ['Levered IRR', res.returns.levIrr], ['Unlevered IRR', res.returns.unlevIrr], ['Equity multiple', res.returns.levEm], ['Loan', Math.round(res.debt.loan)], ['Exit value', Math.round(res.exit.value)]);
+  const tsv = L.map(r => r.join('\t')).join('\n');
+  try { await navigator.clipboard.writeText(tsv); toast('Pro forma copied. Paste into Excel.'); } catch (e) { toast('Copy was blocked by the browser'); }
+});
+
+// ---------- boot ----------
+function start(hot) {
+  let d = hot && hot.deal ? hot.deal : null;
+  if (!d && EMBED) { try { const saved = JSON.parse(localStorage.getItem(key(EMBED)) || 'null'); d = saved || EMBED; } catch (e) { d = EMBED; } }
+  if (!d) { try { d = JSON.parse(localStorage.getItem('creuw:v1:last') || 'null'); } catch (e) {} }
+  if (!d) d = SAMPLES[0];
+  if (hot && hot.scenario) { scenario = hot.scenario; for (const x of document.querySelectorAll('#scen button')) x.setAttribute('aria-pressed', x.dataset.s === scenario); }
+  load(d, false);
+  cfObs.observe($('#cf'));
+}
+window.claude?.hot?.snapshot?.(() => ({ deal, scenario }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
